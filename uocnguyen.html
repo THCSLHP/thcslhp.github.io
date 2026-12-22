@@ -11,19 +11,15 @@
         .back-btn { color: #00ffcc; text-decoration: none; font-weight: bold; border: 1px solid #00ffcc; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
         h1 { margin: 0; font-size: 22px; color: #00ffcc; text-align: center; }
         .sub { color: #ffaa00; font-size: 13px; margin: 8px 0 20px; text-align: center; }
-
         .wish-box { width: 100%; max-width: 500px; background: #141c2b; border: 1px solid #263552; padding: 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
         input[type="text"], textarea { width: 100%; background: #0b101b; border: 1px solid #2e4063; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; outline: none; }
         input:focus, textarea:focus { border-color: #00ffcc; }
         button { background: linear-gradient(90deg, #00ffcc, #00aaff); color: #0b101b; font-weight: bold; border: none; padding: 11px; border-radius: 8px; cursor: pointer; font-size: 14px; }
         button:hover { opacity: 0.9; }
-
         .scene { width: 100%; max-width: 800px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-top: 25px; }
         @media (max-width: 650px) { .scene { grid-template-columns: 1fr; } }
-
         .panel { background: #141c2b; border: 1px solid #263552; border-radius: 14px; padding: 15px; min-height: 360px; position: relative; }
         .panel-title { font-size: 14px; font-weight: bold; color: #00ffcc; border-bottom: 1px dashed #2e4063; padding-bottom: 8px; margin-bottom: 15px; }
-
         .tree-wrap { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 30px; }
         .star { font-size: 36px; position: absolute; top: 0; z-index: 5; animation: glowStar 1.5s infinite alternate; }
         @keyframes glowStar { from { transform: scale(1); filter: drop-shadow(0 0 5px gold); } to { transform: scale(1.2); filter: drop-shadow(0 0 18px gold); } }
@@ -32,20 +28,17 @@
         .l2 { border-left-width: 95px; border-right-width: 95px; border-bottom-width: 110px; z-index: 2; border-bottom-color: #0c704d; }
         .l3 { border-left-width: 125px; border-right-width: 125px; border-bottom-width: 135px; z-index: 1; border-bottom-color: #09593d; }
         .trunk { width: 38px; height: 42px; background: #5c3a21; border-radius: 0 0 6px 6px; }
-
         .tree-socks-area { position: absolute; top: 55px; width: 220px; height: 240px; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 10px; }
         .tree-sock-item { background: rgba(20, 28, 43, 0.85); border: 1px solid #ff4d4d; border-radius: 10px; padding: 4px 8px; text-align: center; cursor: pointer; box-shadow: 0 0 10px rgba(255, 77, 77, 0.6); animation: swingSock 2.2s infinite ease-in-out alternate; }
         .tree-sock-item:hover { transform: scale(1.15); border-color: #00ffcc; }
         .tree-sock-item span { font-size: 22px; display: block; }
         .tree-sock-item div { font-size: 10px; font-weight: bold; color: #fff; max-width: 65px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @keyframes swingSock { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-
         .socks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 10px; }
         .sock-card { background: #0b101b; border: 1px solid #2e4063; border-radius: 10px; padding: 10px 5px; text-align: center; cursor: pointer; transition: 0.2s; }
         .sock-card:hover { border-color: #00ffcc; transform: translateY(-2px); }
         .sock-card span { font-size: 26px; display: block; }
         .sock-card div { font-size: 11px; font-weight: bold; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
         .anim-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
         .flying-paper { position: fixed; font-size: 36px; filter: drop-shadow(0 0 12px #00ffcc); transition: all 0.9s cubic-bezier(0.25, 1, 0.5, 1); z-index: 10001; }
         .flying-sock { position: fixed; font-size: 52px; filter: drop-shadow(0 0 18px #ff4d4d); transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 10000; }
@@ -54,9 +47,8 @@
     </style>
 </head>
 <body>
-
     <div class="top-bar">
-        <a href="index.html" class="back-btn">⬅ Về Trang Cũ</a>
+        <a href="index.html" class="back-btn">⬅ Về Kỷ Yếu</a>
         <h1>🎄 Cây Thông Ước Nguyện</h1>
         <div style="width: 85px;"></div>
     </div>
@@ -80,7 +72,6 @@
                 <div id="tree-socks" class="tree-socks-area"></div>
             </div>
         </div>
-
         <div class="panel">
             <div class="panel-title">🧦 Bộ sưu tập tất bí mật của cả đội</div>
             <div id="sock-list" class="socks-grid"></div>
@@ -90,10 +81,11 @@
     <div id="anim-layer" class="anim-overlay"></div>
 
     <script>
-        const DB_URL = ""; // Dán link Firebase (.../wishes.json) vào đây
-        const PUB_KEY = "DAN_PUBLIC_KEY_VAO_DAY";
+        const DB_URL = ""; 
+        const PUB_KEY = ""; 
 
         async function encryptWish(text) {
+            if (!PUB_KEY) return "PLAIN:" + btoa(encodeURIComponent(text));
             const binDer = Uint8Array.from(atob(PUB_KEY), c => c.charCodeAt(0));
             const key = await crypto.subtle.importKey("spki", binDer, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
             const enc = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, key, new TextEncoder().encode(text));
@@ -149,42 +141,52 @@
                     const arr = JSON.parse(localStorage.getItem('hxn_wishes') || "[]");
                     arr.push(item);
                     localStorage.setItem('hxn_wishes', JSON.stringify(arr));
-Hãy thận trọng khi sử dụng mã.
-}
-document.getElementById('secret').value = "";
-playAnim((hi) => {
-renderWishes(hi);
-btn.disabled = false; btn.textContent = "✨ Gấp điều ước bỏ vào tất & Treo lên cây";
-});
-} catch (e) {
-alert("⚠️ Kiểm tra lại mã PUB_KEY nhé!");
-btn.disabled = false; btn.textContent = "✨ Gấp điều ước bỏ vào tất & Treo lên cây";
-}
-}
-async function renderWishes(hi = false) {
-const tBox = document.getElementById('tree-socks'), sBox = document.getElementById('sock-list');
-tBox.innerHTML = ""; sBox.innerHTML = "";
-let list = [];
-if (DB_URL) {
-const data = await (await fetch(DB_URL)).json();
-if (data) list = Object.values(data);
-} else {
-list = JSON.parse(localStorage.getItem('hxn_wishes') || "[]");
-}
-document.getElementById('count').textContent = list.length;
-list.forEach((w, idx) => {
-const isNew = hi && (idx === list.length - 1);
-const msg = 🧦 Chiếc tất bí mật của: ${w.author}\n\n🔒 Hãy tìm cách mở tất đi nhé (Tỉ lệ thành công: chắc chắn là 0% 😈)\n📅 Ngày treo: ${w.date};
-const tEl = document.createElement('div');
-tEl.className = 'tree-sock-item' + (isNew ? ' pop-new' : '');
-tEl.innerHTML = <span>🧦</span><div>${w.author}</div>;
-tEl.onclick = () => alert(msg);
-tBox.appendChild(tEl);
-const cEl = document.createElement('div');
-cEl.className = 'sock-card';
-cEl.innerHTML = <span>🧦</span><div>${w.author}</div>;
-cEl.onclick = () => alert(msg);
-sBox.appendChild(cEl);
-});
-}
-renderWishes();
+                }
+
+                document.getElementById('secret').value = "";
+                playAnim((hi) => {
+                    renderWishes(hi);
+                    btn.disabled = false; btn.textContent = "✨ Gấp điều ước bỏ vào tất & Treo lên cây";
+                });
+            } catch (e) {
+                alert("⚠️ Lỗi: " + e.message);
+                btn.disabled = false; btn.textContent = "✨ Gấp điều ước bỏ vào tất & Treo lên cây";
+            }
+        }
+
+        async function renderWishes(hi = false) {
+            const tBox = document.getElementById('tree-socks'), sBox = document.getElementById('sock-list');
+            tBox.innerHTML = ""; sBox.innerHTML = "";
+            let list = [];
+
+            if (DB_URL) {
+                const data = await (await fetch(DB_URL)).json();
+                if (data) list = Object.values(data);
+            } else {
+                list = JSON.parse(localStorage.getItem('hxn_wishes') || "[]");
+            }
+
+            document.getElementById('count').textContent = list.length;
+
+            list.forEach((w, idx) => {
+                const isNew = hi && (idx === list.length - 1);
+                const msg = `🧦 Chiếc tất bí mật của: ${w.author}\n\n🔒 Hãy tìm cách mở tất đi nhé (Tỉ lệ thành công: chắc chắn là 0% 😈)\n📅 Ngày treo: ${w.date}`;
+
+                const tEl = document.createElement('div');
+                tEl.className = 'tree-sock-item' + (isNew ? ' pop-new' : '');
+                tEl.innerHTML = `<span>🧦</span><div>${w.author}</div>`;
+                tEl.onclick = () => alert(msg);
+                tBox.appendChild(tEl);
+
+                const cEl = document.createElement('div');
+                cEl.className = 'sock-card';
+                cEl.innerHTML = `<span>🧦</span><div>${w.author}</div>`;
+                cEl.onclick = () => alert(msg);
+                sBox.appendChild(cEl);
+            });
+        }
+
+        renderWishes();
+    </script>
+</body>
+</html>
