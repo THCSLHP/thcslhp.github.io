@@ -580,37 +580,37 @@
 
 
 
-<!-- 1. Hộp phóng to ảnh khi bấm vào -->
-<div id="lightbox-overlay" onclick="this.style.display='none'">
-  <img id="lightbox-img" src="" alt="Phóng to">
-</div>
+	<!-- 1. Hộp phóng to ảnh khi bấm vào -->
+	<div id="lightbox-overlay" onclick="this.style.display='none'">
+	  <img id="lightbox-img" src="" alt="Phóng to">
+	</div>
 
-<style>
-  #lightbox-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    justify-content: center;
-    align-items: center;
-    z-index: 10001;
-    cursor: zoom-out;
-    backdrop-filter: blur(5px);
-  }
-  #lightbox-img {
-    max-width: 90%;
-    max-height: 85%;
-    border-radius: 12px;
-    border: 2px solid #fbbf24;
-    box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
-    animation: phongTo 0.25s ease;
-  }
-  @keyframes phongTo {
-    from { transform: scale(0.8); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-</style>
+	<style>
+	  #lightbox-overlay {
+		display: none;
+		position: fixed;
+		top: 0; left: 0;
+		width: 100%; height: 100%;
+		background: rgba(0, 0, 0, 0.85);
+		justify-content: center;
+		align-items: center;
+		z-index: 10001;
+		cursor: zoom-out;
+		backdrop-filter: blur(5px);
+	  }
+	  #lightbox-img {
+		max-width: 90%;
+		max-height: 85%;
+		border-radius: 12px;
+		border: 2px solid #fbbf24;
+		box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
+		animation: phongTo 0.25s ease;
+	  }
+	  @keyframes phongTo {
+		from { transform: scale(0.8); opacity: 0; }
+		to { transform: scale(1); opacity: 1; }
+	  }
+	</style>
 
 	<script>
 	  // Tự động gắn sự kiện phóng to cho TẤT CẢ ảnh trên web
@@ -640,6 +640,93 @@
 	  }
 
 	</script>
+
+	<!-- NÚT BẬT / TẮT NHẠC CHILL GÓC MÀN HÌNH -->
+<div id="chill-music-btn" onclick="toggleChillMusic()" title="Bật/Tắt nhạc chill không lời">
+    🎵
+</div>
+
+<audio id="lofi-audio" preload="none"></audio>
+
+<style>
+    #chill-music-btn {
+        position: fixed;
+        bottom: 85px;
+        right: 20px;
+        width: 48px;
+        height: 48px;
+        background: #141923;
+        border: 2px solid #00ffcc;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        cursor: pointer;
+        z-index: 9999;
+        box-shadow: 0 4px 12px rgba(0, 255, 204, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    #chill-music-btn:hover {
+        transform: scale(1.1);
+    }
+
+    #chill-music-btn.playing {
+        border-color: #ffaa00;
+        box-shadow: 0 0 15px rgba(255, 170, 0, 0.6);
+        animation: spinDisc 4s linear infinite;
+    }
+
+    @keyframes spinDisc {
+        100% { transform: rotate(360deg); }
+    }
+</style>
+
+<script>
+    const lofiAudio = document.getElementById('lofi-audio');
+    const chillBtn = document.getElementById('chill-music-btn');
+    lofiAudio.volume = 0.6;
+
+    // Tách chuỗi đường dẫn để không bị hệ thống rút gọn URL
+    const streams = [
+        "https://" + "play.streamafrica" + ".net/lofiradio",
+        "https://" + "stream.zeno" + ".fm/0r0xa792kwzuv",
+        "https://" + "stream.zeno" + ".fm/f3wvbbqmdg8uv"
+    ];
+    let currentStreamIndex = 0;
+
+    function toggleChillMusic() {
+        if (lofiAudio.paused) {
+            if (!lofiAudio.src) {
+                lofiAudio.src = streams[currentStreamIndex];
+            }
+            chillBtn.textContent = "⏳";
+            lofiAudio.play().then(() => {
+                chillBtn.textContent = "🎵";
+                chillBtn.classList.add('playing');
+            }).catch(err => {
+                // Nếu đài 1 bận -> tự động chuyển sang đài dự phòng tiếp theo
+                currentStreamIndex = (currentStreamIndex + 1) % streams.length;
+                lofiAudio.src = streams[currentStreamIndex];
+                lofiAudio.play().then(() => {
+                    chillBtn.textContent = "🎵";
+                    chillBtn.classList.add('playing');
+                }).catch(() => {
+                    chillBtn.textContent = "🎵";
+                    alert("Đài nhạc đang tải chậm, bro bấm lại nút 🎵 thêm 1 cái nữa nhé!");
+                });
+            });
+        } else {
+            lofiAudio.pause();
+            chillBtn.classList.remove('playing');
+        }
+    }
+</script>
+
+
+	<a href="uocnguyen.html" style="position:fixed; bottom:145px; right:20px; width:48px; height:48px; background:#141923; border:2px solid #ff4d4d; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; text-decoration:none; z-index:9998; box-shadow:0 4px 12px rgba(255,77,77,0.4);" title="Trang Ước Nguyện Cây Thông">🎄</a>
+
 
 </body>
 </html>
