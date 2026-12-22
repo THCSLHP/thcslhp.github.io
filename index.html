@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+	<meta property="og:title" content="Đội tuyển THCS Lê Hồng Phong">
+    <meta property="og:image" content="">
+    <!-- <meta property="og:image" content="https://netlify.app"> -->
+
+	
+	
+    <title>Đội tuyển THCS Lê Hồng Phong</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 50px 20px;
+            border-bottom: 2px solid #38bdf8;
+        }
+        h1 {
+            color: #38bdf8;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #94a3b8;
+            font-size: 18px;
+        }
+        .section {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h2 {
+            color: #facc15;
+            border-bottom: 1px dashed #334155;
+            padding-bottom: 10px;
+        }
+        .timeline {
+            text-align: left;
+            background: #1e293b;
+            padding: 20px 30px;
+            border-radius: 12px;
+            border-left: 4px solid #facc15;
+        }
+        /* Trang trí Bảng Vàng Vinh Danh */
+        .hall-of-fame {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid #eab308;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.25);
+        }
+        .honor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .honor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border-left: 5px solid #eab308;
+            text-align: left;
+        }
+        .honor-name {
+            font-weight: bold;
+            font-size: 18px;
+            color: #f8fafc;
+        }
+        .honor-subject {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+        .prize-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .prize-1 { background: #eab308; color: #0f172a; }
+        .prize-2 { background: #cbd5e1; color: #0f172a; }
+        .prize-3 { background: #d97706; color: #ffffff; }
+        .prize-kk { background: #38bdf8; color: #0f172a; }
+
+        button {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #7dd3fc;
+        }
+        #loiChuc {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #4ade80;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+	
+		<div id="man-hinh-khoa" style="position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;">
+	  <div style="background:#fff;padding:32px;border-radius:16px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);width:90%;max-width:340px;text-align:center;">
+		<div style="font-size:36px;margin-bottom:8px;">🔒</div>
+		<h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">THCS Lê Hồng Phong</h2>
+		<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Nhập mật khẩu để tiếp tục truy cập</p>
+		<input type="password" id="o-mat-khau" placeholder="Nhập mật khẩu..." style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:15px;box-sizing:border-box;outline:none;margin-bottom:12px;" onkeyup="if(event.key==='Enter') kiemTraMK()">
+		<button onclick="kiemTraMK()" style="width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">Xác nhận</button>
+		<p id="thong-bao-loi" style="color:#ef4444;font-size:13px;margin:12px 0 0;display:none;">Mật khẩu không chính xác!</p>
+	  </div>
+	</div>
+
+	<script>
+	  const matKhau = "123456";
+	  if (sessionStorage.getItem("da_dang_nhap") === "true") {
+		document.getElementById("man-hinh-khoa").remove();
+	  }
+	  function kiemTraMK() {
+		if (document.getElementById("o-mat-khau").value === matKhau) {
+		  sessionStorage.setItem("da_dang_nhap", "true");
+		  document.getElementById("man-hinh-khoa").remove();
+		} else {
+		  document.getElementById("thong-bao-loi").style.display = "block";
+		  document.getElementById("o-mat-khau").value = "";
+		}
+	  }
+	</script>
+
+    <header>
+        <h1>💻 ĐỘI TUYỂN TRƯỜNG THCS LÊ HỒNG PHONG 🏆</h1>
+        <!--<p class="subtitle">"ĐT Thập Cẩm"</p> --!>
+    </header>
+	<!--
+    <div class="section">
+        <h2>⏳ Hành Trình Đáng Nhớ</h2>
+        <div class="timeline">
+            <p><strong>📌 Giai đoạn 1:</strong> </p>
+            <p><strong>📌 Giai đoạn 2:</strong> </p>
+            <p><strong>📌 Giai đoạn 3:</strong> </p>
+        </div>
+    </div>
+	--!>
+    <div class="section">
+        <div class="hall-of-fame">
+            <h2 style="border: none; margin-top: 0; font-size: 28px;">👑 BẢNG VÀNG VINH DANH 👑</h2>
+            <p style="color: #fde047; margin-bottom: 20px;">Ghi danh những chiến binh xuất sắc của Đội tuyển THCS Lê Hồng Phong</p>
+            
+            <div class="honor-list">
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Nguyễn Minh Quân</span>
+                        <span class="honor-subject">• Đội tuyển Vật Lí</span>
+                    </div>
+                    <span class="prize-badge prize-1">🥇 Giải Nhất</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Trần Nguyên Khang</span>
+                        <span class="honor-subject">• Đội tuyển Hoá Học</span>
+                    </div>
+                    <span class="prize-badge prize-1">🥇 Giải Nhất</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Lê Hùng Dũng</span>
+                        <span class="honor-subject">• Đội tuyển Toán</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+                <div class="honor-item">
+                    <div>
+                        <span class="honor-name">Hồ Xuân Nghĩa</span>
+                        <span class="honor-subject">• Đội tuyển Tin học</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+                <div class="honor-item">
+                    <div>
+                        <span class="honor-name">Hồ Đình Nguyên</span>
+                        <span class="honor-subject">• Đội tuyển Sinh</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Cao Uyên Nhi</span>
+                        <span class="honor-subject">• Đội tuyển Lịch Sử</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+                <div class="honor-item">
+                    <div>
+                        <span class="honor-name">Nguyễn Quỳnh Chi</span>
+                        <span class="honor-subject">• Đội tuyển Lịch Sử</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+                <div class="honor-item">
+                    <div>
+                        <span class="honor-name">Phan Ánh Nguyệt</span>
+                        <span class="honor-subject">• Đội tuyển Hoá Học</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Nguyễn Thảo Trang</span>
+                        <span class="honor-subject">• Đội tuyển Văn</span>
+                    </div>
+                    <span class="prize-badge prize-2">🥈 Giải Nhì</span>
+                </div>
+                <div class="honor-item">
+                    <div>
+                        <span class="honor-name">Lê Thị Minh Khanh</span>
+                        <span class="honor-subject">• Đội tuyển Văn</span>
+                    </div>
+                    <span class="prize-badge prize-3">🥉 Giải Ba</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Trần Ngô Quốc Khánh</span>
+                        <span class="honor-subject">• Đội tuyển Toán</span>
+                    </div>
+                    <span class="prize-badge prize-3">🥉 Giải Ba</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Ngô Tuệ Nhi</span>
+                        <span class="honor-subject">• Đội tuyển Anh</span>
+                    </div>
+                    <span class="prize-badge prize-3">🥉 Giải Ba</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Cao Thị Khánh Đan</span>
+                        <span class="honor-subject">• Đội tuyển GDCD</span>
+                    </div>
+                    <span class="prize-badge prize-3">🥉 Giải Ba</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Nguyễn Bá Quang Nhật</span>
+                        <span class="honor-subject">• Đội tuyển Vật Lí</span>
+                    </div>
+                    <span class="prize-badge prize-3">🥉 Giải Ba</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Phạm Ngọc Lê Vy</span>
+                        <span class="honor-subject">• Đội tuyển Anh</span>
+                    </div>
+                    <span class="prize-badge prize-kk">🥉 Giải Khuyến Khích</span>
+                </div>
+				<div class="honor-item">
+                    <div>
+                        <span class="honor-name">Ngô Thị Thảo Như</span>
+                        <span class="honor-subject">• Đội tuyển Sinh</span>
+                    </div>
+                    <span class="prize-badge prize-kk">🥉 Giải Khuyến Khích</span>
+                </div>
+            </div>
+        </div>
+    </div>
+		<style>
+	  .danh-sach {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20px;
+		justify-content: center;
+		padding: 20px;
+	  }
+	  .the-thanh-vien {
+		width: 240px;
+		background: #ffffff;
+		border: 2px solid #007bff;
+		border-radius: 12px;
+		padding: 15px;
+		text-align: center;
+		box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+	  }
+	  .top-dac-biet {
+		display: inline-block;
+		background: #ff4757;
+		color: white;
+		font-weight: bold;
+		font-size: 13px;
+		padding: 4px 12px;
+		border-radius: 20px;
+		margin-bottom: 8px;
+	  }
+	  .ten-thanh-vien {
+		margin: 5px 0 12px 0;
+		font-size: 18px;
+		color: #2f3542;
+	  }
+	  .anh-thanh-vien {
+		width: 100%;
+		height: 220px;
+		object-fit: cover;
+		border-radius: 8px;
+	  }
+	</style>
+
+	<div class="danh-sach">
+	
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">Top 1 IMO, VMO IN THE FUTURE</span>
+		<h3 class="ten-thanh-vien">Cao Hồng Phúc</h3>
+		<img src="chp/dg.png" alt="HPCHCVVMO" class="anh-thanh-vien">
+		</div> 
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">2 ANH</span>
+		<h3 class="ten-thanh-vien">Lê Vy</h3>
+		<img src="lvy/anh1levy.png" alt="LEVY" class="anh-thanh-vien">
+		</div> 
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">SINH</span>
+		<h3 class="ten-thanh-vien">Thảo Như</h3>
+		<img src="thnhu/tnhu1.png" alt="TNHU" class="anh-thanh-vien">
+		</div>
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">SINH</span>
+		<h3 class="ten-thanh-vien">Đình Nguyên</h3>
+		<img src="dn/dn1.png" alt="ĐN" class="anh-thanh-vien">
+		</div>
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">TIN</span>
+		<h3 class="ten-thanh-vien">Xuân Nghĩa</h3>
+		<img src="xn/xn1.png" alt="XN" class="anh-thanh-vien">
+		</div>
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">ANH</span>
+		<h3 class="ten-thanh-vien">Tuệ Nhi</h3>
+		<img src="tuenhi/tn1.png" alt="TNHI" class="anh-thanh-vien">
+		</div>
+		
+		<div class="the-thanh-vien">
+		<span class="top-dac-biet">VĂN</span>
+		<h3 class="ten-thanh-vien">Minh Khanh</h3>
+		<img src="mk/mk1.png" alt="MK" class="anh-thanh-vien">
+		</div>
+		
+		
+	</div>
+
+    <div class="section">
+        <h2>🎉 Góc Kỷ Niệm</h2>
+        <button onclick="hienLoiChuc()">Bấm để nhận thông điệp bí mật</button>
+        <p id="loiChuc"></p>
+    </div>
+
+    <script>
+        function hienLoiChuc() {
+            const danhSach = [
+                "Chúc các bạn thành công nhé!",
+                "Dù sau này mỗi người một hướng, vẫn mãi là đồng đội!",
+                "Không bao giờ quên về những kí niệm này!",
+            ];
+            const ngauNhien = danhSach[Math.floor(Math.random() * danhSach.length)];
+            document.getElementById("loiChuc").innerText = "✨ " + ngauNhien;
+        }
+    </script>
+
+</body>
+</html>
