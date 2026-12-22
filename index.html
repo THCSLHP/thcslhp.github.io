@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -122,33 +122,61 @@
 
 </head>
 <body>
-	
-		<div id="man-hinh-khoa" style="position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;">
-	  <div style="background:#fff;padding:32px;border-radius:16px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);width:90%;max-width:340px;text-align:center;">
-		<div style="font-size:36px;margin-bottom:8px;">🔒</div>
-		<h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">THCS Lê Hồng Phong</h2>
-		<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Nhập mật khẩu để tiếp tục truy cập</p>
-		<input type="password" id="o-mat-khau" placeholder="Nhập mật khẩu..." style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:15px;box-sizing:border-box;outline:none;margin-bottom:12px;" onkeyup="if(event.key==='Enter') kiemTraMK()">
-		<button onclick="kiemTraMK()" style="width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">Xác nhận</button>
-		<p id="thong-bao-loi" style="color:#ef4444;font-size:13px;margin:12px 0 0;display:none;">Mật khẩu không chính xác!</p>
-	  </div>
-	</div>
 
-	<script>
-	  const matKhau = "123456";
-	  if (sessionStorage.getItem("da_dang_nhap") === "true") {
-		document.getElementById("man-hinh-khoa").remove();
-	  }
-	  function kiemTraMK() {
-		if (document.getElementById("o-mat-khau").value === matKhau) {
-		  sessionStorage.setItem("da_dang_nhap", "true");
-		  document.getElementById("man-hinh-khoa").remove();
-		} else {
-		  document.getElementById("thong-bao-loi").style.display = "block";
-		  document.getElementById("o-mat-khau").value = "";
+	<style>
+		@keyframes rungKhung {
+		0%, 100% { transform: translateX(0); }
+		25% { transform: translateX(-8px); }
+		50% { transform: translateX(8px); }
+		75% { transform: translateX(-6px); }
 		}
-	  }
+		.hieu-ung-rung { animation: rungKhung 0.35s ease-in-out; }
+		#man-hinh-khoa { transition: opacity 0.5s ease; }
+		#hop-dang-nhap { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+	</style>
+		<div id="man-hinh-khoa" style="position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e293b);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;">
+		  <div id="hop-dang-nhap" style="background:#fff;padding:32px;border-radius:16px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);width:90%;max-width:340px;text-align:center;">
+			<div id="bieu-tuong-khoa" style="font-size:36px;margin-bottom:8px;">🔒</div>
+			<h2 style="margin:0 0 6px;color:#0f172a;font-size:20px;">Đội tuyển THCS Lê Hồng Phong</h2>
+			<p style="margin:0 0 20px;color:#64748b;font-size:14px;">Nhập mật khẩu để tiếp tục truy cập</p>
+			<input type="password" id="o-mat-khau" placeholder="Nhập mật khẩu..." style="width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:15px;box-sizing:border-box;outline:none;margin-bottom:12px;" onkeyup="if(event.key==='Enter') kiemTraMK()">
+			<button id="nut-xac-nhan" onclick="kiemTraMK()" style="width:100%;padding:12px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:0;transition:background 0.3s ease;">Xác nhận</button>
+			<p id="thong-bao-loi" style="color:#ef4444;font-size:13px;margin:12px 0 0;display:none;">Mật khẩu không chính xác!</p>
+		  </div>
+		</div>
+
+		<script>
+		  const matKhau = "123456";
+		  const manHinh = document.getElementById("man-hinh-khoa");
+		  const hop = document.getElementById("hop-dang-nhap");
+
+		  if (sessionStorage.getItem("da_dang_nhap") === "true") {
+			manHinh.remove();
+		  }
+
+		  function kiemTraMK() {
+			const oNhap = document.getElementById("o-mat-khau");
+			const thongBao = document.getElementById("thong-bao-loi");
+
+			if (oNhap.value === matKhau) {
+			  sessionStorage.setItem("da_dang_nhap", "true");
+			  thongBao.style.display = "none";
+			  document.getElementById("bieu-tuong-khoa").innerText = "🔓";
+			  document.getElementById("nut-xac-nhan").style.background = "#16a34a";
+			  document.getElementById("nut-xac-nhan").innerText = "Thành công!";
+			  hop.style.transform = "scale(1.06)";
+			  manHinh.style.opacity = "0";
+			  setTimeout(() => manHinh.remove(), 500);
+			} else {
+			  thongBao.style.display = "block";
+			  oNhap.value = "";
+			  hop.classList.remove("hieu-ung-rung");
+			  void hop.offsetWidth;
+			  hop.classList.add("hieu-ung-rung");
+			}
+		  }
 	</script>
+
 
     <header>
         <h1>💻 ĐỘI TUYỂN TRƯỜNG THCS LÊ HỒNG PHONG 🏆</h1>
