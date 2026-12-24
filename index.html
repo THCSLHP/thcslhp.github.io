@@ -640,89 +640,118 @@
 	  }
 
 	</script>
-
-	<!-- NÚT BẬT / TẮT NHẠC CHILL GÓC MÀN HÌNH -->
-<div id="chill-music-btn" onclick="toggleChillMusic()" title="Bật/Tắt nhạc chill không lời">
-    🎵
-</div>
-
-<audio id="lofi-audio" preload="none"></audio>
+<!-- NÚT NHẠC GIÁNG SINH (GÓC PHẢI) -->
+<div id="chill-music-btn" onclick="toggleXmasMusic()" title="Bật/Tắt nhạc Giáng sinh">🎵</div>
+<audio id="xmas-audio" preload="none"></audio>
 
 <style>
     #chill-music-btn {
-        position: fixed;
-        bottom: 85px;
-        right: 20px;
-        width: 48px;
-        height: 48px;
-        background: #141923;
-        border: 2px solid #00ffcc;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        cursor: pointer;
-        z-index: 9999;
-        box-shadow: 0 4px 12px rgba(0, 255, 204, 0.3);
-        transition: all 0.3s ease;
+        position: fixed; bottom: 85px; right: 20px; width: 48px; height: 48px;
+        background: #141923; border: 2px solid #00ffcc; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; cursor: pointer; z-index: 9999;
+        box-shadow: 0 4px 12px rgba(0, 255, 204, 0.3); transition: all 0.3s ease;
     }
-
-    #chill-music-btn:hover {
-        transform: scale(1.1);
-    }
-
+    #chill-music-btn:hover { transform: scale(1.1); }
     #chill-music-btn.playing {
-        border-color: #ffaa00;
-        box-shadow: 0 0 15px rgba(255, 170, 0, 0.6);
+        border-color: #ff4d4d;
+        box-shadow: 0 0 15px rgba(255, 77, 77, 0.7);
         animation: spinDisc 4s linear infinite;
     }
-
-    @keyframes spinDisc {
-        100% { transform: rotate(360deg); }
-    }
+    @keyframes spinDisc { 100% { transform: rotate(360deg); } }
 </style>
 
 <script>
-    const lofiAudio = document.getElementById('lofi-audio');
-    const chillBtn = document.getElementById('chill-music-btn');
-    lofiAudio.volume = 0.6;
+    const xmasBtn = document.getElementById('chill-music-btn');
+    let audioCtx = null;
+    let isXmasPlaying = false;
+    let noteTimer = null;
 
-    // Tách chuỗi đường dẫn để không bị hệ thống rút gọn URL
-    const streams = [
-        "https://" + "play.streamafrica" + ".net/lofiradio",
-        "https://" + "stream.zeno" + ".fm/0r0xa792kwzuv",
-        "https://" + "stream.zeno" + ".fm/f3wvbbqmdg8uv"
+    // Giai điệu Jingle Bells + We Wish You a Merry Christmas (Tần số nốt nhạc, Thời lượng)
+    const melody = [
+        // Jingle Bells
+        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+        [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+        [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+        [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+        [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5],
+        [0, 0.4],
+        // We Wish You a Merry Christmas
+        [523.25, 0.3], [698.46, 0.3], [698.46, 0.15], [783.99, 0.15], [698.46, 0.15], [659.25, 0.15],
+        [587.33, 0.3], [587.33, 0.3], [587.33, 0.3],
+        [783.99, 0.3], [783.99, 0.15], [880.00, 0.15], [783.99, 0.15], [698.46, 0.15],
+        [659.25, 0.3], [523.25, 0.3], [523.25, 0.3],
+        [880.00, 0.3], [880.00, 0.15], [987.77, 0.15], [880.00, 0.15], [783.99, 0.15],
+        [698.46, 0.3], [587.33, 0.3], [523.25, 0.15], [523.25, 0.15],
+        [587.33, 0.3], [783.99, 0.3], [659.25, 0.3], [698.46, 0.8],
+        [0, 0.6]
     ];
-    let currentStreamIndex = 0;
+    let step = 0;
 
-    function toggleChillMusic() {
-        if (lofiAudio.paused) {
-            if (!lofiAudio.src) {
-                lofiAudio.src = streams[currentStreamIndex];
-            }
-            chillBtn.textContent = "⏳";
-            lofiAudio.play().then(() => {
-                chillBtn.textContent = "🎵";
-                chillBtn.classList.add('playing');
-            }).catch(err => {
-                // Nếu đài 1 bận -> tự động chuyển sang đài dự phòng tiếp theo
-                currentStreamIndex = (currentStreamIndex + 1) % streams.length;
-                lofiAudio.src = streams[currentStreamIndex];
-                lofiAudio.play().then(() => {
-                    chillBtn.textContent = "🎵";
-                    chillBtn.classList.add('playing');
-                }).catch(() => {
-                    chillBtn.textContent = "🎵";
-                    alert("Đài nhạc đang tải chậm, bro bấm lại nút 🎵 thêm 1 cái nữa nhé!");
-                });
-            });
+    function playNextNote() {
+        if (!isXmasPlaying) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const [freq, dur] = melody[step];
+        if (freq > 0) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine'; // Âm thanh chuông hộp nhạc êm dịu
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 1.1);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur * 1.1);
+        }
+
+        step = (step + 1) % melody.length;
+        noteTimer = setTimeout(playNextNote, dur * 1000);
+    }
+
+    function startMusicBox() {
+        if (localStorage.getItem('hxn_xmas_music') === 'off' || isXmasPlaying) return;
+        isXmasPlaying = true;
+        xmasBtn.classList.add('playing');
+        playNextNote();
+    }
+
+    function stopMusicBox() {
+        isXmasPlaying = false;
+        clearTimeout(noteTimer);
+        xmasBtn.classList.remove('playing');
+    }
+
+    function toggleXmasMusic() {
+        if (!isXmasPlaying) {
+            localStorage.setItem('hxn_xmas_music', 'on');
+            startMusicBox();
         } else {
-            lofiAudio.pause();
-            chillBtn.classList.remove('playing');
+            localStorage.setItem('hxn_xmas_music', 'off');
+            stopMusicBox();
         }
     }
+
+    // Tự động bật khi vào web (hoặc ngay cú chạm đầu tiên nếu trình duyệt chặn autoplay)
+    window.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('hxn_xmas_music') !== 'off') {
+            startMusicBox();
+            const unlock = () => {
+                if (audioCtx && audioCtx.state === 'suspended' && isXmasPlaying) audioCtx.resume();
+                document.removeEventListener('click', unlock);
+                document.removeEventListener('touchstart', unlock);
+            };
+            document.addEventListener('click', unlock);
+            document.addEventListener('touchstart', unlock);
+        }
+    });
 </script>
+
 
 
 	<a href="uocnguyen.html" style="position:fixed; bottom:145px; right:20px; width:48px; height:48px; background:#141923; border:2px solid #ff4d4d; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; text-decoration:none; z-index:9998; box-shadow:0 4px 12px rgba(255,77,77,0.4);" title="Trang Ước Nguyện Cây Thông">🎄</a>

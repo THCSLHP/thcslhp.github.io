@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎄 Cây Thông Ước Nguyện Bí Mật</title>
+    <title>🎄 Cây Thông Ước Nguyện</title>
     <style>
         * { box-sizing: border-box; font-family: sans-serif; }
         body { margin: 0; padding: 20px; background: #0b101b; color: #fff; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; }
@@ -48,7 +48,7 @@
 </head>
 <body>
     <div class="top-bar">
-        <a href="index.html" class="back-btn">⬅ Về Kỷ Yếu</a>
+        <a href="index.html" class="back-btn">⬅ Về Trang Cũ</a>
         <h1>🎄 Cây Thông Ước Nguyện</h1>
         <div style="width: 85px;"></div>
     </div>
@@ -79,8 +79,52 @@
     </div>
 
     <div id="anim-layer" class="anim-overlay"></div>
+	<!-- BẢNG THÔNG BÁO ĐẸP THAY CHO ALERT MẶC ĐỊNH -->
+<div id="custom-alert" class="c-alert-overlay hidden" onclick="closeCustomAlert()">
+    <div class="c-alert-box" onclick="event.stopPropagation()">
+        <div class="c-alert-icon">🧦</div>
+        <div id="c-alert-title" class="c-alert-title"></div>
+        <div id="c-alert-body" class="c-alert-body"></div>
+        <button onclick="closeCustomAlert()" class="c-alert-btn">Đóng lại</button>
+    </div>
+</div>
+
+<style>
+    .c-alert-overlay {
+        position: fixed; inset: 0; background: rgba(5, 8, 15, 0.8);
+        backdrop-filter: blur(4px); z-index: 10010;
+        display: flex; justify-content: center; align-items: center; padding: 15px;
+    }
+    .c-alert-overlay.hidden { display: none; }
+    .c-alert-box {
+        background: #141c2b; border: 1px solid #00ffcc; border-radius: 16px;
+        padding: 22px 20px; width: 100%; max-width: 340px; text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 255, 204, 0.25);
+        animation: popAlert 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popAlert {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    .c-alert-icon { font-size: 42px; margin-bottom: 8px; }
+    .c-alert-title { font-size: 16px; font-weight: bold; color: #00ffcc; margin-bottom: 10px; }
+    .c-alert-body { font-size: 13px; color: #ddd; line-height: 1.5; margin-bottom: 16px; }
+    .c-alert-btn {
+        background: linear-gradient(90deg, #00ffcc, #00aaff); color: #0b101b;
+        font-weight: bold; border: none; padding: 8px 24px; border-radius: 8px; cursor: pointer;
+    }
+</style>
 
     <script>
+	function showSockPopup(author, date) {
+    document.getElementById('c-alert-title').textContent = `Chiếc tất bí mật của: ${author}`;
+    document.getElementById('c-alert-body').innerHTML = `🔒 Hãy tìm cách mở tất đi nhé<br><span style="color:#ffaa00; font-weight:bold;">(Tỉ lệ thành công: chắc chắn là 0% 😈)</span><br><br><small style="color:#8899b5;">📅 Ngày treo: ${date}</small>`;
+    document.getElementById('custom-alert').classList.remove('hidden');
+}
+function closeCustomAlert() {
+    document.getElementById('custom-alert').classList.add('hidden');
+}
+		
         const DB_URL = "https://caythong-default-rtdb" + ".asia-southeast1.firebasedatabase.app/wishes.json";
 
         const PUB_KEY = ""; 
@@ -176,18 +220,156 @@
                 const tEl = document.createElement('div');
                 tEl.className = 'tree-sock-item' + (isNew ? ' pop-new' : '');
                 tEl.innerHTML = `<span>🧦</span><div>${w.author}</div>`;
-                tEl.onclick = () => alert(msg);
+                tEl.onclick = () => showSockPopup(w.author, w.date);
                 tBox.appendChild(tEl);
 
                 const cEl = document.createElement('div');
                 cEl.className = 'sock-card';
                 cEl.innerHTML = `<span>🧦</span><div>${w.author}</div>`;
-                cEl.onclick = () => alert(msg);
+                cEl.onclick = () => showSockPopup(w.author, w.date);
                 sBox.appendChild(cEl);
             });
         }
 
         renderWishes();
+		// 1. Hàm hiện lời chúc khi gửi xong
+function showSuccessPopup() {
+    document.getElementById('c-alert-title').textContent = "✨ Đã niêm phong điều ước!";
+    document.getElementById('c-alert-body').innerHTML = `🎄 Chiếc tất đã được treo lên cây thông.<br><br><span style="color:#00ffcc; font-weight:bold; font-size:15px;">"Tất cả điều ước của bạn sẽ thành hiện thực!"</span>`;
+    document.getElementById('custom-alert').classList.remove('hidden');
+}
+
+// 2. Tự động gắn lời chúc vào cuối hiệu ứng treo tất
+const _oldPlayAnim = playAnim;
+playAnim = function(cb) {
+    _oldPlayAnim((hi) => {
+        cb(hi);
+        showSuccessPopup();
+    });
+};
+
+// 3. Nhấn Enter trong ô viết điều ước để gửi luôn
+document.getElementById('secret').addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.keyCode === 13) && !e.shiftKey) {
+        e.preventDefault();
+        sendWish();
+    }
+});
+
     </script>
+	
+	<!-- DÁN ĐOẠN NÀY NGAY PHÍA TRÊN THẺ <script> Ở DÒNG 262 -->
+<div id="chill-music-btn" onclick="toggleXmasMusic()" title="Bật/Tắt nhạc Giáng sinh">🎵</div>
+<audio id="xmas-audio" preload="none"></audio>
+
+<style>
+    #chill-music-btn {
+        position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px;
+        background: #141923; border: 2px solid #00ffcc; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; cursor: pointer; z-index: 9999;
+        box-shadow: 0 4px 12px rgba(0, 255, 204, 0.3); transition: all 0.3s ease;
+    }
+    #chill-music-btn:hover { transform: scale(1.1); }
+    #chill-music-btn.playing {
+        border-color: #ff4d4d;
+        box-shadow: 0 0 15px rgba(255, 77, 77, 0.7);
+        animation: spinDisc 4s linear infinite;
+    }
+    @keyframes spinDisc { 100% { transform: rotate(360deg); } }
+</style>
+<script>
+    const xmasBtn = document.getElementById('chill-music-btn');
+    let audioCtx = null;
+    let isXmasPlaying = false;
+    let noteTimer = null;
+
+    // Giai điệu Jingle Bells + We Wish You a Merry Christmas (Tần số nốt nhạc, Thời lượng)
+    const melody = [
+        // Jingle Bells
+        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+        [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+        [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+        [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+        [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5],
+        [0, 0.4],
+        // We Wish You a Merry Christmas
+        [523.25, 0.3], [698.46, 0.3], [698.46, 0.15], [783.99, 0.15], [698.46, 0.15], [659.25, 0.15],
+        [587.33, 0.3], [587.33, 0.3], [587.33, 0.3],
+        [783.99, 0.3], [783.99, 0.15], [880.00, 0.15], [783.99, 0.15], [698.46, 0.15],
+        [659.25, 0.3], [523.25, 0.3], [523.25, 0.3],
+        [880.00, 0.3], [880.00, 0.15], [987.77, 0.15], [880.00, 0.15], [783.99, 0.15],
+        [698.46, 0.3], [587.33, 0.3], [523.25, 0.15], [523.25, 0.15],
+        [587.33, 0.3], [783.99, 0.3], [659.25, 0.3], [698.46, 0.8],
+        [0, 0.6]
+    ];
+    let step = 0;
+
+    function playNextNote() {
+        if (!isXmasPlaying) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const [freq, dur] = melody[step];
+        if (freq > 0) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine'; // Âm thanh chuông hộp nhạc êm dịu
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 1.1);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur * 1.1);
+        }
+
+        step = (step + 1) % melody.length;
+        noteTimer = setTimeout(playNextNote, dur * 1000);
+    }
+
+    function startMusicBox() {
+        if (localStorage.getItem('hxn_xmas_music') === 'off' || isXmasPlaying) return;
+        isXmasPlaying = true;
+        xmasBtn.classList.add('playing');
+        playNextNote();
+    }
+
+    function stopMusicBox() {
+        isXmasPlaying = false;
+        clearTimeout(noteTimer);
+        xmasBtn.classList.remove('playing');
+    }
+
+    function toggleXmasMusic() {
+        if (!isXmasPlaying) {
+            localStorage.setItem('hxn_xmas_music', 'on');
+            startMusicBox();
+        } else {
+            localStorage.setItem('hxn_xmas_music', 'off');
+            stopMusicBox();
+        }
+    }
+
+    // Tự động bật khi vào web (hoặc ngay cú chạm đầu tiên nếu trình duyệt chặn autoplay)
+    window.addEventListener('DOMContentLoaded', () => {
+        if (localStorage.getItem('hxn_xmas_music') !== 'off') {
+            startMusicBox();
+            const unlock = () => {
+                if (audioCtx && audioCtx.state === 'suspended' && isXmasPlaying) audioCtx.resume();
+                document.removeEventListener('click', unlock);
+                document.removeEventListener('touchstart', unlock);
+            };
+            document.addEventListener('click', unlock);
+            document.addEventListener('touchstart', unlock);
+        }
+    });
+</script>
+
+
+
 </body>
 </html>
