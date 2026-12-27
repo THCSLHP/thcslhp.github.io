@@ -320,8 +320,7 @@
       <button class="tab-btn" onclick="filterPhotos('couple', this)">💕 Cặp đôi</button>
       <button class="tab-btn" onclick="filterPhotos('kyniem', this)">🎓 Kỷ niệm</button>
     </div>
-
-       <!-- <div class="gallery"> -->
+	<div class="gallery">
       <!-- <div class="photo-card" data-id="anh_1" data-category="hai" onclick="openLightbox(this)"> -->
         <!-- <div class="img-wrap"> -->
           <!-- <img src="anh/hai1.jpg" alt="Ảnh hài"> -->
@@ -333,13 +332,29 @@
           <!-- <span class="cmt-trigger">💬 Bình luận</span> -->
         <!-- </div> -->
       <!-- </div> -->
+	<div class="photo-card" data-id="video_1" data-category="hai" style="flex-direction: column;">
+    <div class="img-wrap" style="width: 100%; height: 220px;">
+        <video controls style="width:100%; height:100%; object-fit:cover; display:block;">
+            <source src="hdqk.mp4" type="video/mp4">
+        </video>
+    </div>
+    <span class="tag tag-hai" style="align-self: center; height: auto; margin-top: 12px;">😂 Tấu hài</span>
+    <div class="caption">HDQK🤣</div>
+    <div class="card-actions" style="display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%;">
+        <button class="like-btn" style="white-space: nowrap;" onclick="toggleLike(event, 'video_1')">❤️ <span id="like-video_1">0</span></button>
+        <button class="like-btn" style="white-space: nowrap;" onclick="openLightbox(this.closest('.photo-card'))">💬 Bình luận</button>
+    </div>
+</div>
+
+
+
 
       <div class="photo-card" data-id="anh_2" data-category="couple" onclick="openLightbox(this)">
         <div class="img-wrap">
           <img src="mkqk/mkqk1.png" alt="Ảnh cặp đôi">
         </div>
         <span class="tag tag-couple">💕 Cặp đôi</span>
-        <div class="caption">Trạm phát đường của đội tuyển 💖</div>
+        <div class="caption">COUPLE💖</div>
         <div class="card-actions">
           <button class="like-btn" onclick="toggleLike(event, 'anh_2')">❤️ <span id="like-anh_2">0</span></button>
           <span class="cmt-trigger">💬 Bình luận</span>
@@ -359,18 +374,19 @@
       <!-- </div> -->
     <!-- </div> -->
 
-
-  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
     <button class="lightbox-close" onclick="forceCloseLightbox()">×</button>
     <img id="lightbox-img" src="" alt="Phóng to">
+    <video id="lightbox-video" controls style="display:none; max-width:90%; max-height:65vh; border-radius:12px;" onclick="event.stopPropagation()"></video>
     <div class="lightbox-caption" id="lightbox-cap"></div>
-	<div class="cmt-section" onclick="event.stopPropagation()">
-  <div class="cmt-list" id="cmt-list"></div>
-  <div class="cmt-inputs">
-    <input type="text" id="cmt-name" placeholder="Tên..." style="width: 32%;">
-    <input type="text" id="cmt-text" placeholder="Viết bình luận..." style="flex: 1;" onkeydown="if(event.key==='Enter') addCmt()">
-    <button onclick="addCmt()">Gửi</button>
-  </div>
+    <div class="cmt-section" onclick="event.stopPropagation()">
+        <div class="cmt-list" id="cmt-list"></div>
+        <div class="cmt-inputs">
+            <input type="text" id="cmt-name" placeholder="Tên..." style="width: 32%;">
+            <input type="text" id="cmt-text" placeholder="Viết bình luận..." style="flex: 1;" onkeydown="if(event.key==='Enter') addCmt()">
+            <button onclick="addCmt()">Gửi</button>
+        </div>
+    </div>
 </div>
 
   </div>
@@ -491,6 +507,97 @@
     loadAllLikes();
   </script>
 
+<canvas id="canvas-kim-tuyen-khoanh" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9998;"></canvas>
+<script>
+    (function() {
+        const canvas = document.getElementById('canvas-kim-tuyen-khoanh');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const hatSang = [];
+        const mauSac = ['rgba(250, 204, 21, 0.7)', 'rgba(56, 189, 248, 0.7)', 'rgba(255, 255, 255, 0.6)'];
+
+        for (let i = 0; i < 40; i++) {
+            hatSang.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 1,
+                d: Math.random() * 1 + 0.4,
+                color: mauSac[Math.floor(Math.random() * mauSac.length)]
+            });
+        }
+
+        function veKimTuyen() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < hatSang.length; i++) {
+                const p = hatSang[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                p.y += p.d;
+                p.x += Math.sin(p.y * 0.02) * 0.4;
+
+                if (p.y > canvas.height) {
+                    p.y = -5;
+                    p.x = Math.random() * canvas.width;
+                }
+            }
+            requestAnimationFrame(veKimTuyen);
+        }
+
+        veKimTuyen();
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    })();
+</script>
+<script>
+    (function() {
+        const oldOpen = window.openLightbox;
+        window.openLightbox = function(card) {
+            const videoEl = card.querySelector('video');
+            const lbImg = document.getElementById('lightbox-img');
+            const lbVid = document.getElementById('lightbox-video');
+
+            if (videoEl) {
+                const fakeImg = document.createElement('img');
+                fakeImg.src = '';
+                card.appendChild(fakeImg);
+                if (oldOpen) oldOpen(card);
+                fakeImg.remove();
+
+                if (lbImg) lbImg.style.display = 'none';
+                if (lbVid) {
+                    const source = videoEl.querySelector('source');
+                    lbVid.src = source ? source.src : videoEl.src;
+                    lbVid.style.display = 'block';
+                }
+            } else {
+                if (lbVid) {
+                    lbVid.pause();
+                    lbVid.style.display = 'none';
+                }
+                if (lbImg) lbImg.style.display = 'block';
+                if (oldOpen) oldOpen(card);
+            }
+        };
+
+        const oldClose = window.forceCloseLightbox;
+        window.forceCloseLightbox = function() {
+            const lbVid = document.getElementById('lightbox-video');
+            if (lbVid) {
+                lbVid.pause();
+                lbVid.src = '';
+            }
+            if (oldClose) oldClose();
+        };
+    })();
+</script>
 
 </body>
 </html>

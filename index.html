@@ -9,6 +9,7 @@
 	
 	
     <title>Đội tuyển THCS Lê Hồng Phong</title>
+	
     <style>
         body {
             background-color: #0f172a;
@@ -119,9 +120,350 @@
 	<script data-goatcounter="https://hxn.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
+	<style>
+    #thong-bao-ket-thuc {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: radial-gradient(circle at center, rgba(15, 23, 42, 0.85) 0%, rgba(5, 8, 18, 0.94) 100%);
+        backdrop-filter: blur(6px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        opacity: 0;
+        transition: opacity 0.8s ease;
+    }
+
+    #thong-bao-ket-thuc.hien-len {
+        opacity: 1;
+    }
+
+    .hop-loi-chuc {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 215, 0, 0.4);
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.2), inset 0 0 20px rgba(255, 215, 0, 0.05);
+        padding: 36px 52px;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 85%;
+        transform: translateY(30px) scale(0.92);
+        opacity: 0;
+        transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #thong-bao-ket-thuc.hien-len .hop-loi-chuc {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    #thong-bao-ket-thuc.bien-mat {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #thong-bao-ket-thuc.bien-mat .hop-loi-chuc {
+        transform: translateY(-25px) scale(0.95);
+        opacity: 0;
+    }
+
+    .chu-anh-kim {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        line-height: 1.5;
+        background: linear-gradient(90deg, #ffd700 0%, #fff8dc 25%, #ffb700 50%, #fff8dc 75%, #ffd700 100%);
+        background-size: 200% auto;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: chayAnhSang 2.5s linear infinite;
+        filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.35));
+    }
+
+    .su-kien-tan-bien {
+        transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        opacity: 0 !important;
+        transform: scale(0) rotate(20deg) !important;
+        pointer-events: none !important;
+    }
+
+    @keyframes chayAnhSang {
+        0% {
+            background-position: 0% center;
+        }
+        100% {
+            background-position: 200% center;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .hop-loi-chuc {
+            padding: 24px 28px;
+        }
+        .chu-anh-kim {
+            font-size: 22px;
+        }
+    }
+</style>
+<style>
+    #khung-dem-nguoc-2027 {
+        margin: 15px auto 25px auto;
+        padding: 12px 24px;
+        max-width: fit-content;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        backdrop-filter: blur(6px);
+        color: #e0f2fe;
+        font-family: inherit;
+    }
+
+    .nhan-2027 {
+        font-weight: 700;
+        color: #38bdf8;
+        letter-spacing: 1px;
+        font-size: 15px;
+        text-transform: uppercase;
+    }
+
+    .o-thoi-gian {
+        display: flex;
+        gap: 10px;
+    }
+
+    .don-vi-tg {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(250, 204, 21, 0.4);
+        padding: 4px 10px;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 48px;
+    }
+
+    .so-tg {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+        color: #facc15;
+        line-height: 1.1;
+    }
+
+    .chu-tg {
+        font-size: 10px;
+        color: #94a3b8;
+        text-transform: uppercase;
+    }
+
+    .chuc-mung-2027 {
+        font-size: 18px;
+        font-weight: 800;
+        background: linear-gradient(90deg, #38bdf8, #facc15, #38bdf8);
+        background-size: 200% auto;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: luotSang2027 2.5s linear infinite;
+    }
+
+    @keyframes luotSang2027 {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+    }
+
+    #canvas-kim-tuyen-2027 {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9998;
+    }
+
+    #nut-nhac-2027 {
+        position: fixed;
+        bottom: 90px;
+        right: 20px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #0f172a;
+        border: 2px solid #38bdf8;
+        color: #38bdf8;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 9999;
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #nut-nhac-2027:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 22px rgba(56, 189, 248, 0.7);
+    }
+
+    .dang-phat-nhac {
+        animation: xoayTron2027 4s linear infinite;
+        border-color: #facc15 !important;
+        color: #facc15 !important;
+    }
+
+    @keyframes xoayTron2027 {
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 600px) {
+        #khung-dem-nguoc-2027 {
+            flex-direction: column;
+            border-radius: 16px;
+            padding: 12px 16px;
+            gap: 8px;
+        }
+    }
+</style>
+<style>
+    .badge-2027 {
+        display: inline-block;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 4px 12px;
+        margin-left: 10px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(250, 204, 21, 0.2));
+        border: 1px solid rgba(250, 204, 21, 0.6);
+        color: #facc15;
+        vertical-align: middle;
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+        letter-spacing: 1px;
+    }
+
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #38bdf8, #facc15, #f472b6, #38bdf8);
+        background-size: 300% 100%;
+        animation: daiMau2027 4s linear infinite;
+        z-index: 99999;
+    }
+
+    @keyframes daiMau2027 {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 300% 50%; }
+    }
+</style>
+<style>
+    #chuc-mung-2027-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(5, 8, 18, 0.96) 100%);
+        backdrop-filter: blur(8px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 100000;
+        opacity: 0;
+        transition: opacity 0.8s ease;
+    }
+
+    #chuc-mung-2027-popup.hien-len {
+        opacity: 1;
+    }
+
+    .hop-chuc-2027 {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        box-shadow: 0 0 45px rgba(56, 189, 248, 0.25), inset 0 0 25px rgba(250, 204, 21, 0.08);
+        padding: 40px 56px;
+        border-radius: 22px;
+        text-align: center;
+        max-width: 88%;
+        transform: translateY(30px) scale(0.9);
+        opacity: 0;
+        transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #chuc-mung-2027-popup.hien-len .hop-chuc-2027 {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    #chuc-mung-2027-popup.bien-mat {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #chuc-mung-2027-popup.bien-mat .hop-chuc-2027 {
+        transform: translateY(-25px) scale(0.95);
+        opacity: 0;
+    }
+
+    .tieu-de-chuc-2027 {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        line-height: 1.5;
+        background: linear-gradient(90deg, #38bdf8 0%, #facc15 25%, #ffffff 50%, #facc15 75%, #38bdf8 100%);
+        background-size: 200% auto;
+        color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: anhSang2027 2.2s linear infinite;
+        filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.4));
+    }
+
+    .phu-de-chuc-2027 {
+        margin-top: 10px;
+        font-size: 16px;
+        color: #e2e8f0;
+        letter-spacing: 0.5px;
+    }
+
+    @keyframes anhSang2027 {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+    }
+
+    @media (max-width: 600px) {
+        .hop-chuc-2027 { padding: 26px 24px; }
+        .tieu-de-chuc-2027 { font-size: 22px; }
+        .phu-de-chuc-2027 { font-size: 14px; }
+    }
+</style>
 
 </head>
+
 <body>
+<div id="chuc-mung-2027-popup">
+    <div class="hop-chuc-2027">
+        <div class="tieu-de-chuc-2027">🎆 CHÚC MỪNG NĂM MỚI 2027 🎆</div>
+        <div class="phu-de-chuc-2027">Chúc Đội tuyển THCS Lê Hồng Phong một năm mới bứt phá và đại thắng!</div>
+    </div>
+</div>
+
+<div id="thong-bao-ket-thuc">
+    <div class="hop-loi-chuc">
+        <div class="chu-anh-kim">✨ Tất cả điều ước của bạn sẽ thành hiện thực ✨</div>
+    </div>
+</div>
+
 	<link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
@@ -329,7 +671,18 @@
 
     <header>
         <h1>💻 ĐỘI TUYỂN TRƯỜNG THCS LÊ HỒNG PHONG 🏆</h1>
+		<!-- <span class="badge-2027">✨ 2027</span> -->
         <!--<p class="subtitle">"ĐT Thập Cẩm"</p> --!>
+		<div id="khung-dem-nguoc-2027">
+    <span class="nhan-2027">🥂 Đếm ngược 2027:</span>
+    <div class="o-thoi-gian" id="bo-dem-2027">
+        <div class="don-vi-tg"><span class="so-tg" id="ngay-2027">00</span><span class="chu-tg">Ngày</span></div>
+        <div class="don-vi-tg"><span class="so-tg" id="gio-2027">00</span><span class="chu-tg">Giờ</span></div>
+        <div class="don-vi-tg"><span class="so-tg" id="phut-2027">00</span><span class="chu-tg">Phút</span></div>
+        <div class="don-vi-tg"><span class="so-tg" id="giay-2027">00</span><span class="chu-tg">Giây</span></div>
+    </div>
+</div>
+
     </header>
 	<!--
     <div class="section">
@@ -674,59 +1027,6 @@
 </style>
 
 
-	<canvas id="snow-canvas"></canvas>
-	<style>
-	  #snow-canvas {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-		z-index: 9990;
-	  }
-	</style>
-	<script>
-	  const snowCanvas = document.getElementById('snow-canvas');
-	  const sCtx = snowCanvas.getContext('2d');
-	  let flakes = [];
-
-	  function resizeSnow() {
-		snowCanvas.width = window.innerWidth;
-		snowCanvas.height = window.innerHeight;
-	  }
-	  window.addEventListener('resize', resizeSnow);
-	  resizeSnow();
-
-	  for (let i = 0; i < 60; i++) {
-		flakes.push({
-		  x: Math.random() * snowCanvas.width,
-		  y: Math.random() * snowCanvas.height,
-		  r: Math.random() * 2.5 + 1,
-		  d: Math.random() * 1 + 0.5
-		});
-	  }
-
-	  function drawSnow() {
-		sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-		sCtx.fillStyle = "rgba(255, 255, 255, 0.5)";
-		sCtx.beginPath();
-		for (let f of flakes) {
-		  sCtx.moveTo(f.x, f.y);
-		  sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-		  f.y += f.d;
-		  f.x += Math.sin(f.y * 0.01) * 0.5;
-		  if (f.y > snowCanvas.height) {
-			f.y = -5;
-			f.x = Math.random() * snowCanvas.width;
-		  }
-		}
-		sCtx.fill();
-		requestAnimationFrame(drawSnow);
-	  }
-	  drawSnow();
-	</script>
-
 
 
 	<!-- 1. Hộp phóng to ảnh khi bấm vào -->
@@ -789,122 +1089,219 @@
 	  }
 
 	</script>
-<!-- NÚT NHẠC GIÁNG SINH (GÓC PHẢI) -->
-<div id="chill-music-btn" onclick="toggleXmasMusic()" title="Bật/Tắt nhạc Giáng sinh">🎵</div>
-<audio id="xmas-audio" preload="none"></audio>
-
-<style>
-    #chill-music-btn {
-        position: fixed; bottom: 85px; right: 20px; width: 48px; height: 48px;
-        background: #141923; border: 2px solid #00ffcc; border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 22px; cursor: pointer; z-index: 9999;
-        box-shadow: 0 4px 12px rgba(0, 255, 204, 0.3); transition: all 0.3s ease;
-    }
-    #chill-music-btn:hover { transform: scale(1.1); }
-    #chill-music-btn.playing {
-        border-color: #ff4d4d;
-        box-shadow: 0 0 15px rgba(255, 77, 77, 0.7);
-        animation: spinDisc 4s linear infinite;
-    }
-    @keyframes spinDisc { 100% { transform: rotate(360deg); } }
-</style>
-
-<script>
-    const xmasBtn = document.getElementById('chill-music-btn');
-    let audioCtx = null;
-    let isXmasPlaying = false;
-    let noteTimer = null;
-
-    // Giai điệu Jingle Bells + We Wish You a Merry Christmas (Tần số nốt nhạc, Thời lượng)
-    const melody = [
-        // Jingle Bells
-        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-        [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
-        [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
-        [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
-        [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
-        [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5],
-        [0, 0.4],
-        // We Wish You a Merry Christmas
-        [523.25, 0.3], [698.46, 0.3], [698.46, 0.15], [783.99, 0.15], [698.46, 0.15], [659.25, 0.15],
-        [587.33, 0.3], [587.33, 0.3], [587.33, 0.3],
-        [783.99, 0.3], [783.99, 0.15], [880.00, 0.15], [783.99, 0.15], [698.46, 0.15],
-        [659.25, 0.3], [523.25, 0.3], [523.25, 0.3],
-        [880.00, 0.3], [880.00, 0.15], [987.77, 0.15], [880.00, 0.15], [783.99, 0.15],
-        [698.46, 0.3], [587.33, 0.3], [523.25, 0.15], [523.25, 0.15],
-        [587.33, 0.3], [783.99, 0.3], [659.25, 0.3], [698.46, 0.8],
-        [0, 0.6]
-    ];
-    let step = 0;
-
-    function playNextNote() {
-        if (!isXmasPlaying) return;
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        const [freq, dur] = melody[step];
-        if (freq > 0) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine'; // Âm thanh chuông hộp nhạc êm dịu
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur * 1.1);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + dur * 1.1);
-        }
-
-        step = (step + 1) % melody.length;
-        noteTimer = setTimeout(playNextNote, dur * 1000);
-    }
-
-    function startMusicBox() {
-        if (localStorage.getItem('hxn_xmas_music') === 'off' || isXmasPlaying) return;
-        isXmasPlaying = true;
-        xmasBtn.classList.add('playing');
-        playNextNote();
-    }
-
-    function stopMusicBox() {
-        isXmasPlaying = false;
-        clearTimeout(noteTimer);
-        xmasBtn.classList.remove('playing');
-    }
-
-    function toggleXmasMusic() {
-        if (!isXmasPlaying) {
-            localStorage.setItem('hxn_xmas_music', 'on');
-            startMusicBox();
-        } else {
-            localStorage.setItem('hxn_xmas_music', 'off');
-            stopMusicBox();
-        }
-    }
-
-    // Tự động bật khi vào web (hoặc ngay cú chạm đầu tiên nếu trình duyệt chặn autoplay)
-    window.addEventListener('DOMContentLoaded', () => {
-        if (localStorage.getItem('hxn_xmas_music') !== 'off') {
-            startMusicBox();
-            const unlock = () => {
-                if (audioCtx && audioCtx.state === 'suspended' && isXmasPlaying) audioCtx.resume();
-                document.removeEventListener('click', unlock);
-                document.removeEventListener('touchstart', unlock);
-            };
-            document.addEventListener('click', unlock);
-            document.addEventListener('touchstart', unlock);
-        }
-    });
-</script>
 
 
 
 	<a href="uocnguyen.html" style="position:fixed; bottom:145px; right:20px; width:48px; height:48px; background:#141923; border:2px solid #ff4d4d; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; text-decoration:none; z-index:9998; box-shadow:0 4px 12px rgba(255,77,77,0.4);" title="Trang Ước Nguyện Cây Thông">🎄</a>
 
+<script>
+    window.addEventListener('DOMContentLoaded', function() {
+        const cacPhanTuNoel = [];
+
+        document.querySelectorAll('a, button').forEach(function(el) {
+            const href = el.getAttribute('href') || '';
+            const text = el.textContent || '';
+            if (href.includes('uocnguyen') || text.includes('Ước Nguyện')) {
+                cacPhanTuNoel.push(el);
+            }
+        });
+
+        document.querySelectorAll('button, div').forEach(function(el) {
+            const style = window.getComputedStyle(el);
+            const text = el.textContent || '';
+            if (style.position === 'fixed' && parseInt(style.right) < 100 && !text.includes('Bắn pháo hoa') && el.id !== 'thong-bao-ket-thuc') {
+                if (el.offsetWidth < 120 && el.offsetHeight < 200) {
+                    cacPhanTuNoel.push(el);
+                }
+            }
+        });
+
+        const key = 'ket_thuc_noel_2026_v1';
+        const popup = document.getElementById('thong-bao-ket-thuc');
+
+        if (!localStorage.getItem(key)) {
+            popup.style.display = 'flex';
+            
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    popup.classList.add('hien-len');
+                });
+            });
+
+            localStorage.setItem(key, 'true');
+
+            setTimeout(function() {
+                popup.classList.remove('hien-len');
+                popup.classList.add('bien-mat');
+
+                cacPhanTuNoel.forEach(function(el) {
+                    el.classList.add('su-kien-tan-bien');
+                });
+
+                document.querySelectorAll('audio').forEach(function(audio) {
+                    let vol = audio.volume;
+                    const tatDanNhac = setInterval(function() {
+                        if (vol > 0.05) {
+                            vol -= 0.05;
+                            audio.volume = Math.max(0, vol);
+                        } else {
+                            clearInterval(tatDanNhac);
+                            audio.pause();
+                            audio.remove();
+                        }
+                    }, 60);
+                });
+
+                setTimeout(function() {
+                    popup.remove();
+                    cacPhanTuNoel.forEach(function(el) {
+                        el.remove();
+                    });
+                }, 1200);
+            }, 3500);
+        } else {
+            popup.remove();
+            cacPhanTuNoel.forEach(function(el) {
+                el.remove();
+            });
+            document.querySelectorAll('audio').forEach(function(audio) {
+                audio.pause();
+                audio.remove();
+            });
+        }
+    });
+</script>
+<canvas id="canvas-kim-tuyen-2027"></canvas>
+<script>
+    (function() {
+        const mocThoiGian = new Date('January 1, 2027 00:00:00').getTime();
+        const khung = document.getElementById('khung-dem-nguoc-2027');
+
+        function capNhatDongHo() {
+            const bayGio = new Date().getTime();
+            const khoangCach = mocThoiGian - bayGio;
+
+            if (khoangCach <= 0) {
+                khung.innerHTML = '<span class="chuc-mung-2027">✨ HAPPY NEW YEAR 2027 - BỨT PHÁ MỌI GIỚI HẠN! ✨</span>';
+                return;
+            }
+
+            const ngay = Math.floor(khoangCach / (1000 * 60 * 60 * 24));
+            const gio = Math.floor((khoangCach % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const phut = Math.floor((khoangCach % (1000 * 60 * 60)) / (1000 * 60));
+            const giay = Math.floor((khoangCach % (1000 * 60)) / 1000);
+
+            document.getElementById('ngay-2027').textContent = ngay < 10 ? '0' + ngay : ngay;
+            document.getElementById('gio-2027').textContent = gio < 10 ? '0' + gio : gio;
+            document.getElementById('phut-2027').textContent = phut < 10 ? '0' + phut : phut;
+            document.getElementById('giay-2027').textContent = giay < 10 ? '0' + giay : giay;
+        }
+
+        capNhatDongHo();
+        setInterval(capNhatDongHo, 1000);
+
+        <!-- const nutNhac = document.getElementById('nut-nhac-2027'); -->
+        <!-- const nhac = document.getElementById('audio-2027'); -->
+
+        <!-- nutNhac.addEventListener('click', function() { -->
+            <!-- if (nhac.paused) { -->
+                <!-- nhac.play(); -->
+                <!-- nutNhac.classList.add('dang-phat-nhac'); -->
+            <!-- } else { -->
+                <!-- nhac.pause(); -->
+                <!-- nutNhac.classList.remove('dang-phat-nhac'); -->
+            <!-- } -->
+        <!-- }); -->
+
+        const canvas = document.getElementById('canvas-kim-tuyen-2027');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const hatSang = [];
+        const mauSac = ['rgba(250, 204, 21, 0.7)', 'rgba(56, 189, 248, 0.7)', 'rgba(255, 255, 255, 0.6)'];
+
+        for (let i = 0; i < 45; i++) {
+            hatSang.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 1,
+                d: Math.random() * 1 + 0.4,
+                color: mauSac[Math.floor(Math.random() * mauSac.length)]
+            });
+        }
+
+        function veKimTuyen() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < hatSang.length; i++) {
+                const p = hatSang[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                p.y += p.d;
+                p.x += Math.sin(p.y * 0.02) * 0.4;
+
+                if (p.y > canvas.height) {
+                    p.y = -5;
+                    p.x = Math.random() * canvas.width;
+                }
+            }
+            requestAnimationFrame(veKimTuyen);
+        }
+
+        veKimTuyen();
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    })();
+</script>
+<script>
+    (function() {
+        const mocGiaoThua = new Date('January 1, 2027 00:00:00').getTime();
+        const keyDaChuc = 'da_chuc_mung_nam_moi_2027_v1';
+        const popup2027 = document.getElementById('chuc-mung-2027-popup');
+
+        function kichHoatChucMung2027() {
+            const bayGio = new Date().getTime();
+            if (bayGio >= mocGiaoThua && !localStorage.getItem(keyDaChuc)) {
+                localStorage.setItem(keyDaChuc, 'true');
+                popup2027.style.display = 'flex';
+
+                requestAnimationFrame(function() {
+                    requestAnimationFrame(function() {
+                        popup2027.classList.add('hien-len');
+                    });
+                });
+
+                setTimeout(function() {
+                    popup2027.classList.remove('hien-len');
+                    popup2027.classList.add('bien-mat');
+                    setTimeout(function() {
+                        popup2027.remove();
+                    }, 900);
+                }, 4000);
+            }
+        }
+
+        if (localStorage.getItem(keyDaChuc)) {
+            if (popup2027) popup2027.remove();
+        } else {
+            kichHoatChucMung2027();
+            const boKiemTra = setInterval(function() {
+                if (localStorage.getItem(keyDaChuc)) {
+                    clearInterval(boKiemTra);
+                } else {
+                    kichHoatChucMung2027();
+                }
+            }, 1000);
+        }
+    })();
+</script>
 
 </body>
+
 </html>
