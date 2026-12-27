@@ -638,47 +638,118 @@ async function toggleLike(e, id) {
         const cmtInput = document.getElementById("cmt-text");
         if (!cmtList || !cmtInput) return;
 
-        function ganNutTraLoi() {
-            const items = cmtList.children;
-            for (let i = 0; i < items.length; i++) {
-                const item = items[i];
-                if (item.querySelector(".btn-rep-cmt")) continue;
+        function xuLyBinhLuan() {
+            observer.disconnect();
 
-                const textGoc = item.innerText || "";
-                const viTriHaiCham = textGoc.indexOf(":");
-                if (viTriHaiCham <= 0) continue;
+            try {
+                const items = Array.from(cmtList.children);
+                if (items.length === 0) return;
 
-                const tenNguoiGui = textGoc.substring(0, viTriHaiCham).trim();
-                if (!tenNguoiGui) continue;
+                const danhSachTen = [];
+                items.forEach(function(item) {
+                    const textGoc = item.dataset.rawText || item.innerText || "";
+                    const idxHaiCham = textGoc.indexOf(":");
+                    if (idxHaiCham > 0) {
+                        const ten = textGoc.substring(0, idxHaiCham).trim();
+                        if (ten && !danhSachTen.includes(ten)) {
+                            danhSachTen.push(ten);
+                        }
+                    }
+                });
 
-                item.innerHTML = item.innerHTML.replace(/(@[^\s<]+)/g, '<span style="color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.15); padding: 1px 5px; border-radius: 4px;">$1</span>');
+                danhSachTen.sort(function(a, b) {
+                    return b.length - a.length;
+                });
 
-                item.style.display = "flex";
-                item.style.justifyContent = "space-between";
-                item.style.alignItems = "center";
-                item.style.gap = "8px";
+                const mapChuoiHoiThoai = {};
 
-                const btnRep = document.createElement("button");
-                btnRep.className = "btn-rep-cmt";
-                btnRep.innerText = "↩ Trả lời";
-                btnRep.style.cssText = "background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;";
+                items.forEach(function(item) {
+                    if (!item.dataset.daXuLy) {
+                        item.dataset.daXuLy = "true";
+                        const textGoc = item.innerText || "";
+                        item.dataset.rawText = textGoc;
 
-                btnRep.onclick = function(e) {
-                    e.stopPropagation();
-                    cmtInput.value = "@" + tenNguoiGui + " ";
-                    cmtInput.focus();
-                };
+                        const idxHaiCham = textGoc.indexOf(":");
+                        if (idxHaiCham <= 0) return;
 
-                item.appendChild(btnRep);
+                        const tenNguoiGui = textGoc.substring(0, idxHaiCham).trim();
+                        let noiDungHienThi = item.innerHTML;
+                        const phanSauHaiCham = textGoc.substring(idxHaiCham + 1).trim();
+
+                        let tenDuocTag = "";
+                        for (let i = 0; i < danhSachTen.length; i++) {
+                            const tenKiemTra = danhSachTen[i];
+                            if (phanSauHaiCham.toLowerCase().startsWith("@" + tenKiemTra.toLowerCase())) {
+                                tenDuocTag = tenKiemTra;
+                                break;
+                            }
+                        }
+
+                        if (tenDuocTag) {
+                            const regexTag = new RegExp("(@" + tenDuocTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", "i");
+                            noiDungHienThi = noiDungHienThi.replace(regexTag, '<span style="color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.15); padding: 1px 6px; border-radius: 4px; margin-right: 4px;">$1</span>');
+                        } else {
+                            noiDungHienThi = noiDungHienThi.replace(/(@[^\s<]+)/g, '<span style="color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.15); padding: 1px 6px; border-radius: 4px; margin-right: 4px;">$1</span>');
+                        }
+
+                        item.innerHTML = "";
+                        item.style.display = "flex";
+                        item.style.justifyContent = "space-between";
+                        item.style.alignItems = "center";
+                        item.style.gap = "10px";
+                        item.style.textAlign = "left";
+
+                        const leftBox = document.createElement("div");
+                        leftBox.style.cssText = "flex: 1; text-align: left; line-height: 1.45; word-break: break-word;";
+                        leftBox.innerHTML = noiDungHienThi;
+
+                        const btnRep = document.createElement("button");
+                        btnRep.className = "btn-rep-cmt";
+                        btnRep.innerText = "↩ Trả lời";
+                        btnRep.style.cssText = "background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;";
+
+                        btnRep.onclick = function(e) {
+                            e.stopPropagation();
+                            cmtInput.value = "@" + tenNguoiGui + " ";
+                            cmtInput.focus();
+                        };
+
+                        item.appendChild(leftBox);
+                        item.appendChild(btnRep);
+
+                        item.dataset.sender = tenNguoiGui.toLowerCase();
+                        if (tenDuocTag) {
+                            item.dataset.replyTo = tenDuocTag.toLowerCase();
+                            item.style.marginLeft = "28px";
+                            item.style.borderLeft = "3px solid #38bdf8";
+                            item.style.background = "rgba(56, 189, 248, 0.06)";
+                        }
+                    }
+
+                    const sender = item.dataset.sender;
+                    const replyTo = item.dataset.replyTo;
+
+                    if (!replyTo && sender) {
+                        mapChuoiHoiThoai[sender] = item;
+                    } else if (replyTo && mapChuoiHoiThoai[replyTo]) {
+                        const viTriCuoiChuoi = mapChuoiHoiThoai[replyTo];
+                        if (viTriCuoiChuoi.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING) {
+                            viTriCuoiChuoi.after(item);
+                        }
+                        mapChuoiHoiThoai[replyTo] = item;
+                        if (sender) {
+                            mapChuoiHoiThoai[sender] = item;
+                        }
+                    }
+                });
+            } finally {
+                observer.observe(cmtList, { childList: true });
             }
         }
 
-        const observer = new MutationObserver(function() {
-            ganNutTraLoi();
-        });
-
-        observer.observe(cmtList, { childList: true, subtree: true });
-        ganNutTraLoi();
+        const observer = new MutationObserver(xuLyBinhLuan);
+        observer.observe(cmtList, { childList: true });
+        xuLyBinhLuan();
     })();
 </script>
 
