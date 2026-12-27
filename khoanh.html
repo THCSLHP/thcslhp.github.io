@@ -418,30 +418,47 @@
         }
       } catch (e) {}
     }
+const likedStorageKey = "lhp_liked_items_v1";
+let savedLikes = JSON.parse(localStorage.getItem(likedStorageKey) || "{}");
 
-    async function toggleLike(e, id) {
-      e.stopPropagation();
-      const btn = e.currentTarget;
+window.addEventListener("DOMContentLoaded", function() {
+  Object.keys(savedLikes).forEach(function(id) {
+    if (savedLikes[id]) {
       const span = document.getElementById("like-" + id);
-      let count = parseInt(span.innerText || "0");
-
-      if (btn.classList.contains("liked")) {
-        count = Math.max(0, count - 1);
-        btn.classList.remove("liked");
-      } else {
-        count++;
-        btn.classList.add("liked");
+      if (span && span.parentElement) {
+        span.parentElement.classList.add("liked");
       }
-      span.innerText = count;
-
-      try {
-        await fetch(`${DB_URL}/likes/${id}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(count)
-        });
-      } catch (e) {}
     }
+  });
+});
+
+async function toggleLike(e, id) {
+  e.stopPropagation();
+  const btn = e.currentTarget;
+  const span = document.getElementById("like-" + id);
+  let count = parseInt(span.innerText || "0");
+
+  if (btn.classList.contains("liked")) {
+    count = Math.max(0, count - 1);
+    btn.classList.remove("liked");
+    delete savedLikes[id];
+  } else {
+    count++;
+    btn.classList.add("liked");
+    savedLikes[id] = true;
+  }
+
+  span.innerText = count;
+  localStorage.setItem(likedStorageKey, JSON.stringify(savedLikes));
+
+  try {
+    await fetch(`${DB_URL}/likes/${id}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(count)
+    });
+  } catch (e) {}
+}
 
     function openLightbox(card) {
       activePhotoId = card.getAttribute("data-id");
