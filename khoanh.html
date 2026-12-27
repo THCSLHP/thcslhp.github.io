@@ -411,7 +411,7 @@
     <script>
     const DB_URL = "https://thcslhp-c7695-default-rtdb.asia-southeast1.firebasedatabase.app/";
     let activePhotoId = "";
-
+	let replyingToId = null;
     function filterPhotos(category, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
@@ -480,17 +480,18 @@ async function toggleLike(e, id) {
 }
 
     function openLightbox(card) {
-      activePhotoId = card.getAttribute("data-id");
-      document.getElementById('lightbox-img').src = card.querySelector('img').src;
-      document.getElementById('lightbox-cap').innerText = card.querySelector('.caption').innerText;
-      document.getElementById('lightbox').classList.add('active');
+  activePhotoId = card.getAttribute("data-id");
+  replyingToId = null;                          // 👈 thêm
+  document.getElementById("cmt-text").value = "";
+  document.getElementById('lightbox-img').src = card.querySelector('img').src;
+  document.getElementById('lightbox-cap').innerText = card.querySelector('.caption').innerText;
+  document.getElementById('lightbox').classList.add('active');
 
-      const savedName = localStorage.getItem("lhp_name");
-      if (savedName) document.getElementById("cmt-name").value = savedName;
+  const savedName = localStorage.getItem("lhp_name");
+  if (savedName) document.getElementById("cmt-name").value = savedName;
 
-      renderCmts();
-    }
-
+  renderCmts();
+}
     function forceCloseLightbox() {
       document.getElementById('lightbox').classList.remove('active');
     }
@@ -498,46 +499,124 @@ async function toggleLike(e, id) {
     function closeLightbox(e) {
       if (e.target.id === 'lightbox') forceCloseLightbox();
     }
+async function renderCmts() {
+  const list = document.getElementById("cmt-list");
+  list.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;">Đang tải bình luận... ⏳</div>';
+  try {
+    const res = await fetch(`${DB_URL}/binhluan/${activePhotoId}.json`);
+    const data = await res.json();
 
-    async function renderCmts() {
-      const list = document.getElementById("cmt-list");
-      list.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;">Đang tải bình luận... ⏳</div>';
-      try {
-        const res = await fetch(`${DB_URL}/binhluan/${activePhotoId}.json`);
-        const data = await res.json();
-        const arr = data ? Object.values(data) : [];
-        if (arr.length === 0) {
-          list.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;">Chưa có bình luận nào ✨</div>';
-          return;
-        }
-        list.innerHTML = arr.map(item => `<div class="cmt-item"><b>${item.name}:</b> ${item.text}</div>`).join("");
-        list.scrollTop = list.scrollHeight;
-      } catch (e) {
-        list.innerHTML = '<div style="color:#ef4444;font-size:13px;text-align:center;">Lỗi tải dữ liệu!</div>';
-      }
+    if (!data) {
+      list.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;">Chưa có bình luận nào ✨</div>';
+      return;
     }
 
-    async function addCmt() {
-      const name = document.getElementById("cmt-name").value.trim() || "Ẩn danh";
-      const input = document.getElementById("cmt-text");
-      const text = input.value.trim();
-      if (!text) return;
+    const arr = Object.entries(data).map(function(entry) {
+      const id = entry[0], v = entry[1] || {};
+      return { id: id, name: v.name || "Ẩn danh", text: v.text || "", replyToId: v.replyToId || null };
+    });
 
-      localStorage.setItem("lhp_name", name);
-      input.value = "";
+    // Tạo map id -> các reply con
+    const childrenMap = {};
+    arr.forEach(function(c) {
+      const p = c.replyToId || "__root__";
+      if (!childrenMap[p]) childrenMap[p] = [];
+      childrenMap[p].push(c);
+    });
 
-      try {
-        await fetch(`${DB_URL}/binhluan/${activePhotoId}.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, text })
-        });
-        renderCmts();
-      } catch (e) {
-        alert("Lỗi gửi bình luận!");
-      }
+    list.innerHTML = "";
+
+    // Hàm đệ quy vẽ cây
+    function veCay(parentId, level) {
+      const ds = childrenMap[parentId] || [];
+      ds.forEach(function(c) {
+        list.appendChild(buildCmtEl(c, level));
+        veCay(c.id, level + 1);
+      });
     }
 
+    // Vẽ từ gốc
+    veCay("__root__", 0);
+
+    // Reply mồ côi (trỏ tới bình luận đã bị xoá) -> vẫn hiện, không mất
+    const daVe = {};
+    list.querySelectorAll(".cmt-item").forEach(function(el) {
+      daVe[el.dataset.cmtId] = true;
+    });
+    arr.forEach(function(c) {
+      if (!daVe[c.id]) list.appendChild(buildCmtEl(c, 1));
+    });
+
+    list.scrollTop = list.scrollHeight;
+  } catch (e) {
+    list.innerHTML = '<div style="color:#ef4444;font-size:13px;text-align:center;">Lỗi tải dữ liệu!</div>';
+  }
+}
+
+function buildCmtEl(cmt, level) {
+  const div = document.createElement("div");
+  div.className = "cmt-item";
+  div.dataset.cmtId = cmt.id;
+
+  // Thụt lề theo cấp (giới hạn tối đa 4 cấp cho gọn)
+  const indent = Math.min(level, 4) * 22;
+  if (level > 0) {
+    div.style.marginLeft = indent + "px";
+    div.style.borderLeft = "3px solid #38bdf8";
+    div.style.background = "rgba(56, 189, 248, 0.06)";
+  }
+
+  div.style.display = "flex";
+  div.style.justifyContent = "space-between";
+  div.style.alignItems = "center";
+  div.style.gap = "10px";
+  div.style.textAlign = "left";
+
+  const left = document.createElement("div");
+  left.style.cssText = "flex:1;text-align:left;line-height:1.45;word-break:break-word;";
+
+  const textHtml = cmt.text.replace(/@([^\s<]+)/g,
+    '<span style="color:#38bdf8;font-weight:700;background:rgba(56,189,248,.15);padding:1px 6px;border-radius:4px;margin-right:4px;">@$1</span>');
+
+  left.innerHTML = "<b>" + cmt.name + ":</b> " + textHtml;
+
+  const btnRep = document.createElement("button");
+  btnRep.className = "btn-rep-cmt";
+  btnRep.innerText = "↩ Trả lời";
+  btnRep.style.cssText = "background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);color:#38bdf8;font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;";
+  btnRep.onclick = function(e) {
+    e.stopPropagation();
+    replyingToId = cmt.id;                    // lưu ID của chính bình luận/reply đang bấm
+    const inp = document.getElementById("cmt-text");
+    inp.value = "@" + cmt.name + " ";
+    inp.focus();
+  };
+
+  div.appendChild(left);
+  div.appendChild(btnRep);
+  return div;
+}
+async function addCmt() {
+  const name = document.getElementById("cmt-name").value.trim() || "Ẩn danh";
+  const input = document.getElementById("cmt-text");
+  const text = input.value.trim();
+  if (!text) return;
+
+  localStorage.setItem("lhp_name", name);
+  input.value = "";
+
+  try {
+    await fetch(`${DB_URL}/binhluan/${activePhotoId}.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, text: text, replyToId: replyingToId || null })
+    });
+    replyingToId = null;
+    renderCmts();
+  } catch (e) {
+    alert("Lỗi gửi bình luận!");
+  }
+}
     loadAllLikes();
   </script>
 
@@ -630,126 +709,6 @@ async function toggleLike(e, id) {
             }
             if (oldClose) oldClose();
         };
-    })();
-</script>
-<script>
-    (function() {
-        const cmtList = document.getElementById("cmt-list");
-        const cmtInput = document.getElementById("cmt-text");
-        if (!cmtList || !cmtInput) return;
-
-        function xuLyBinhLuan() {
-            observer.disconnect();
-
-            try {
-                const items = Array.from(cmtList.children);
-                if (items.length === 0) return;
-
-                const danhSachTen = [];
-                items.forEach(function(item) {
-                    const textGoc = item.dataset.rawText || item.innerText || "";
-                    const idxHaiCham = textGoc.indexOf(":");
-                    if (idxHaiCham > 0) {
-                        const ten = textGoc.substring(0, idxHaiCham).trim();
-                        if (ten && !danhSachTen.includes(ten)) {
-                            danhSachTen.push(ten);
-                        }
-                    }
-                });
-
-                danhSachTen.sort(function(a, b) {
-                    return b.length - a.length;
-                });
-
-                const mapChuoiHoiThoai = {};
-
-                items.forEach(function(item) {
-                    if (!item.dataset.daXuLy) {
-                        item.dataset.daXuLy = "true";
-                        const textGoc = item.innerText || "";
-                        item.dataset.rawText = textGoc;
-
-                        const idxHaiCham = textGoc.indexOf(":");
-                        if (idxHaiCham <= 0) return;
-
-                        const tenNguoiGui = textGoc.substring(0, idxHaiCham).trim();
-                        let noiDungHienThi = item.innerHTML;
-                        const phanSauHaiCham = textGoc.substring(idxHaiCham + 1).trim();
-
-                        let tenDuocTag = "";
-                        for (let i = 0; i < danhSachTen.length; i++) {
-                            const tenKiemTra = danhSachTen[i];
-                            if (phanSauHaiCham.toLowerCase().startsWith("@" + tenKiemTra.toLowerCase())) {
-                                tenDuocTag = tenKiemTra;
-                                break;
-                            }
-                        }
-
-                        if (tenDuocTag) {
-                            const regexTag = new RegExp("(@" + tenDuocTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ")", "i");
-                            noiDungHienThi = noiDungHienThi.replace(regexTag, '<span style="color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.15); padding: 1px 6px; border-radius: 4px; margin-right: 4px;">$1</span>');
-                        } else {
-                            noiDungHienThi = noiDungHienThi.replace(/(@[^\s<]+)/g, '<span style="color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.15); padding: 1px 6px; border-radius: 4px; margin-right: 4px;">$1</span>');
-                        }
-
-                        item.innerHTML = "";
-                        item.style.display = "flex";
-                        item.style.justifyContent = "space-between";
-                        item.style.alignItems = "center";
-                        item.style.gap = "10px";
-                        item.style.textAlign = "left";
-
-                        const leftBox = document.createElement("div");
-                        leftBox.style.cssText = "flex: 1; text-align: left; line-height: 1.45; word-break: break-word;";
-                        leftBox.innerHTML = noiDungHienThi;
-
-                        const btnRep = document.createElement("button");
-                        btnRep.className = "btn-rep-cmt";
-                        btnRep.innerText = "↩ Trả lời";
-                        btnRep.style.cssText = "background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;";
-
-                        btnRep.onclick = function(e) {
-                            e.stopPropagation();
-                            cmtInput.value = "@" + tenNguoiGui + " ";
-                            cmtInput.focus();
-                        };
-
-                        item.appendChild(leftBox);
-                        item.appendChild(btnRep);
-
-                        item.dataset.sender = tenNguoiGui.toLowerCase();
-                        if (tenDuocTag) {
-                            item.dataset.replyTo = tenDuocTag.toLowerCase();
-                            item.style.marginLeft = "28px";
-                            item.style.borderLeft = "3px solid #38bdf8";
-                            item.style.background = "rgba(56, 189, 248, 0.06)";
-                        }
-                    }
-
-                    const sender = item.dataset.sender;
-                    const replyTo = item.dataset.replyTo;
-
-                    if (!replyTo && sender) {
-                        mapChuoiHoiThoai[sender] = item;
-                    } else if (replyTo && mapChuoiHoiThoai[replyTo]) {
-                        const viTriCuoiChuoi = mapChuoiHoiThoai[replyTo];
-                        if (viTriCuoiChuoi.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING) {
-                            viTriCuoiChuoi.after(item);
-                        }
-                        mapChuoiHoiThoai[replyTo] = item;
-                        if (sender) {
-                            mapChuoiHoiThoai[sender] = item;
-                        }
-                    }
-                });
-            } finally {
-                observer.observe(cmtList, { childList: true });
-            }
-        }
-
-        const observer = new MutationObserver(xuLyBinhLuan);
-        observer.observe(cmtList, { childList: true });
-        xuLyBinhLuan();
     })();
 </script>
 
