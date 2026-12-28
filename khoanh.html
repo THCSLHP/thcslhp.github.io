@@ -513,10 +513,15 @@ async function renderCmts() {
 
     const arr = Object.entries(data).map(function(entry) {
       const id = entry[0], v = entry[1] || {};
-      return { id: id, name: v.name || "Ẩn danh", text: v.text || "", replyToId: v.replyToId || null };
+      return {
+        id: id,
+        name: v.name || "Ẩn danh",
+        text: v.text || "",
+        replyToId: v.replyToId || null,
+        pinned: !!v.pinned
+      };
     });
 
-    // Tạo map id -> các reply con
     const childrenMap = {};
     arr.forEach(function(c) {
       const p = c.replyToId || "__root__";
@@ -524,9 +529,14 @@ async function renderCmts() {
       childrenMap[p].push(c);
     });
 
+    if (childrenMap["__root__"]) {
+      childrenMap["__root__"].sort(function(a, b) {
+        return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+      });
+    }
+
     list.innerHTML = "";
 
-    // Hàm đệ quy vẽ cây
     function veCay(parentId, level) {
       const ds = childrenMap[parentId] || [];
       ds.forEach(function(c) {
@@ -535,10 +545,8 @@ async function renderCmts() {
       });
     }
 
-    // Vẽ từ gốc
     veCay("__root__", 0);
 
-    // Reply mồ côi (trỏ tới bình luận đã bị xoá) -> vẫn hiện, không mất
     const daVe = {};
     list.querySelectorAll(".cmt-item").forEach(function(el) {
       daVe[el.dataset.cmtId] = true;
@@ -547,7 +555,8 @@ async function renderCmts() {
       if (!daVe[c.id]) list.appendChild(buildCmtEl(c, 1));
     });
 
-    list.scrollTop = list.scrollHeight;
+    const coGhim = childrenMap["__root__"] && childrenMap["__root__"].some(c => c.pinned);
+    list.scrollTop = coGhim ? 0 : list.scrollHeight;
   } catch (e) {
     list.innerHTML = '<div style="color:#ef4444;font-size:13px;text-align:center;">Lỗi tải dữ liệu!</div>';
   }
@@ -558,12 +567,14 @@ function buildCmtEl(cmt, level) {
   div.className = "cmt-item";
   div.dataset.cmtId = cmt.id;
 
-  // Thụt lề theo cấp (giới hạn tối đa 4 cấp cho gọn)
   const indent = Math.min(level, 4) * 22;
   if (level > 0) {
     div.style.marginLeft = indent + "px";
     div.style.borderLeft = "3px solid #38bdf8";
     div.style.background = "rgba(56, 189, 248, 0.06)";
+  } else if (cmt.pinned) {
+    div.style.borderLeft = "3px solid #f59e0b";
+    div.style.background = "rgba(245, 158, 11, 0.1)";
   }
 
   div.style.display = "flex";
@@ -578,7 +589,11 @@ function buildCmtEl(cmt, level) {
   const textHtml = cmt.text.replace(/@([^\s<]+)/g,
     '<span style="color:#38bdf8;font-weight:700;background:rgba(56,189,248,.15);padding:1px 6px;border-radius:4px;margin-right:4px;">@$1</span>');
 
-  left.innerHTML = "<b>" + cmt.name + ":</b> " + textHtml;
+  const pinTag = cmt.pinned
+    ? '<span style="background:#f59e0b;color:#18181b;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:6px;">📌 Đã ghim</span>'
+    : "";
+
+  left.innerHTML = pinTag + "<b>" + cmt.name + ":</b> " + textHtml;
 
   const btnRep = document.createElement("button");
   btnRep.className = "btn-rep-cmt";
@@ -586,7 +601,7 @@ function buildCmtEl(cmt, level) {
   btnRep.style.cssText = "background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);color:#38bdf8;font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;";
   btnRep.onclick = function(e) {
     e.stopPropagation();
-    replyingToId = cmt.id;                    // lưu ID của chính bình luận/reply đang bấm
+    replyingToId = cmt.id;
     const inp = document.getElementById("cmt-text");
     inp.value = "@" + cmt.name + " ";
     inp.focus();
@@ -596,6 +611,7 @@ function buildCmtEl(cmt, level) {
   div.appendChild(btnRep);
   return div;
 }
+
 async function addCmt() {
   const name = document.getElementById("cmt-name").value.trim() || "Ẩn danh";
   const input = document.getElementById("cmt-text");
@@ -711,6 +727,330 @@ async function addCmt() {
         };
     })();
 </script>
+<script>
+(function(){
+const MK = "123456";
+const DB = "https://thcslhp-c7695-default-rtdb"
+         + ".asia-southeast1.firebasedatabase.app";
 
+function dongBoWeb(){
+  if(typeof renderCmts==="function" && activePhotoId){
+    renderCmts();
+  }
+}
+
+if(!document.getElementById("bx-css")){
+  const s = document.createElement("style");
+  s.id = "bx-css";
+  s.innerHTML = `
+  @keyframes bxIn {
+    from{opacity:0;transform:translateY(-20px) scale(.95)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes bxOut {
+    from{opacity:1;transform:scale(1)}
+    to{opacity:0;transform:scale(.92)}
+  }
+  @keyframes bxDel {
+    to{opacity:0;transform:translateX(30px);
+       height:0;padding:0;margin:0;border:none}
+  }
+  #bx-box {
+    position:fixed;top:24px;right:24px;width:440px;
+    max-height:85vh;display:flex;flex-direction:column;
+    background:rgba(24,24,28,.92);
+    backdrop-filter:blur(16px);color:#f4f4f6;
+    padding:14px 18px 18px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 20px 50px rgba(0,0,0,.65);
+    z-index:999999;font-family:system-ui,sans-serif;
+    animation:bxIn .3s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  #bx-box.off{animation:bxOut .22s ease forwards}
+  #bx-box .drag {
+    cursor:grab;user-select:none;padding:4px 0 10px;
+    display:flex;justify-content:space-between;
+    align-items:center;color:#9ca3af;
+    font-size:12px;font-weight:600;
+  }
+  #bx-box .drag:active{cursor:grabbing;color:#fff}
+  #bx-box .list{overflow-y:auto;padding-right:4px;margin-top:10px}
+  #bx-box .list::-webkit-scrollbar{width:5px}
+  #bx-box .list::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.2);border-radius:10px
+  }
+  #bx-box .sel,#bx-box .inp {
+    background:rgba(255,255,255,.08);color:#fff;
+    border:1px solid rgba(255,255,255,.15);
+    padding:8px 12px;border-radius:10px;
+    font-size:13px;outline:none;transition:.2s;
+  }
+  #bx-box .sel{width:100%;font-weight:600;cursor:pointer}
+  #bx-box .sel option{background:#1e1e24;color:#fff}
+  #bx-box .inp{width:100%;box-sizing:border-box;margin-top:8px}
+  #bx-box .inp:focus,#bx-box .sel:hover{border-color:#60a5fa}
+  #bx-box .cls {
+    background:rgba(255,255,255,.1);color:#ccc;
+    border:none;width:28px;height:28px;border-radius:8px;
+    cursor:pointer;font-size:14px;transition:.2s;
+  }
+  #bx-box .cls:hover{
+    background:rgba(239,68,68,.8);color:#fff;
+    transform:rotate(90deg)
+  }
+  #bx-box .row {
+    display:flex;justify-content:space-between;
+    align-items:center;padding:10px 12px;
+    margin-bottom:8px;border-radius:10px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    gap:10px;transition:.2s;overflow:hidden;
+  }
+  #bx-box .row.ghim{
+    background:rgba(251,191,36,.1);
+    border-color:rgba(251,191,36,.35)
+  }
+  #bx-box .row:hover{background:rgba(255,255,255,.08)}
+  #bx-box .row.del{animation:bxDel .3s ease forwards}
+  #bx-box .act{display:flex;gap:5px;flex-shrink:0}
+  #bx-box .btn {
+    border:none;padding:5px 8px;border-radius:7px;
+    cursor:pointer;font-size:11px;font-weight:600;
+    transition:.2s;color:#fff;
+  }
+  #bx-box .btn:hover{transform:scale(1.06)}
+  #bx-box .pin{
+    background:rgba(245,158,11,.25);color:#fbbf24;
+    border:1px solid rgba(245,158,11,.4)
+  }
+  #bx-box .pin.on{background:#f59e0b;color:#18181b}
+  #bx-box .edt{
+    background:rgba(59,130,246,.25);color:#60a5fa;
+    border:1px solid rgba(59,130,246,.4)
+  }
+  #bx-box .rmv{
+    background:linear-gradient(135deg,#ff4b4b,#d32f2f)
+  }`;
+  document.head.appendChild(s);
+}
+
+function keoTha(box, h){
+  let d=false, ox=0, oy=0;
+  h.onmousedown = e => {
+    if(e.target.closest("button")) return;
+    d = true;
+    const r = box.getBoundingClientRect();
+    box.style.left = r.left+"px";
+    box.style.top = r.top+"px";
+    box.style.right = "auto";
+    ox = e.clientX - r.left;
+    oy = e.clientY - r.top;
+  };
+  document.addEventListener("mousemove", e => {
+    if(!d) return;
+    let x = Math.max(0, Math.min(e.clientX-ox,
+            window.innerWidth - box.offsetWidth));
+    let y = Math.max(0, Math.min(e.clientY-oy,
+            window.innerHeight - box.offsetHeight));
+    box.style.left = x+"px";
+    box.style.top = y+"px";
+  });
+  document.addEventListener("mouseup", () => d=false);
+}
+
+function moBang(){
+  fetch(DB + "/binhluan.json")
+  .then(r => r.json())
+  .then(all => {
+    let cu = document.getElementById("bx-box");
+    if(cu) cu.remove();
+
+    const box = document.createElement("div");
+    box.id = "bx-box";
+
+    const drag = document.createElement("div");
+    drag.className = "drag";
+    drag.innerHTML = "<span>⋮⋮ QUẢN LÝ BÌNH LUẬN</span>";
+
+    const cls = document.createElement("button");
+    cls.className = "cls";
+    cls.innerHTML = "✕";
+    cls.onclick = () => {
+      box.classList.add("off");
+      setTimeout(() => box.remove(), 220);
+    };
+    drag.appendChild(cls);
+    box.appendChild(drag);
+    keoTha(box, drag);
+
+    const sel = document.createElement("select");
+    sel.className = "sel";
+    box.appendChild(sel);
+
+    const inp = document.createElement("input");
+    inp.className = "inp";
+    inp.placeholder = "🔍 Tìm người gửi hoặc nội dung...";
+    box.appendChild(inp);
+
+    const list = document.createElement("div");
+    list.className = "list";
+    box.appendChild(list);
+
+    if(!all){
+      list.innerHTML = "<p style='text-align:center;"
+        + "color:#999;padding:20px 0'>Trống.</p>";
+      document.body.appendChild(box);
+      return;
+    }
+
+    const mucs = Object.keys(all);
+    function upSel(){
+      const v = sel.value;
+      sel.innerHTML = "";
+      mucs.forEach(m => {
+        const c = Object.keys(all[m]||{}).length;
+        const o = document.createElement("option");
+        o.value = m;
+        o.innerText = `📁 ${m} (${c} bình luận)`;
+        sel.appendChild(o);
+      });
+      if(v && all[v]) sel.value = v;
+      else if(typeof activePhotoId==="string"
+              && all[activePhotoId]) sel.value = activePhotoId;
+    }
+    upSel();
+
+    function render(){
+      const m = sel.value;
+      const kw = inp.value.toLowerCase().trim();
+      list.innerHTML = "";
+
+      const data = all[m];
+      if(!data || Object.keys(data).length === 0){
+        list.innerHTML = "<p style='text-align:center;"
+          + "color:#999;padding:20px 0'>Trống trơn.</p>";
+        return;
+      }
+
+      const keys = Object.keys(data).sort((a,b) =>
+        (data[b].pinned?1:0) - (data[a].pinned?1:0)
+      );
+
+      keys.forEach((k, i) => {
+        const it = data[k];
+        const ten = it.name ? it.name : "Ẩn danh";
+        const f = it.text !== undefined ? "text" :
+          (it.noidung !== undefined ? "noidung" : "bl");
+        const txt = typeof it==="object" ?
+          (it[f] || JSON.stringify(it)) : it;
+        const pin = !!it.pinned;
+
+        if(kw && !ten.toLowerCase().includes(kw) &&
+           !String(txt).toLowerCase().includes(kw)) return;
+
+        const row = document.createElement("div");
+        row.className = "row" + (pin ? " ghim" : "");
+
+        const info = document.createElement("div");
+        info.style.cssText = "font-size:13px;"
+          + "line-height:1.4;word-break:break-word;flex:1";
+        const tag = pin ? `<span style="background:#f59e0b;`
+          + `color:#18181b;padding:1px 5px;border-radius:4px;`
+          + `font-size:10px;margin-right:5px">📌 GHIM</span>`
+          : "";
+        info.innerHTML = `<div style="font-weight:600;`
+          + `color:#60a5fa;font-size:12px;margin-bottom:2px">`
+          + `${tag}#${i} • ${ten}</div>`
+          + `<div style="color:#e4e4e7">${txt}</div>`;
+
+        const act = document.createElement("div");
+        act.className = "act";
+
+        if(!it.replyToId){
+          const bPin = document.createElement("button");
+          bPin.className = "btn pin" + (pin ? " on" : "");
+          bPin.innerText = pin ? "Bỏ ghim" : "Ghim";
+          bPin.onclick = () => {
+            const st = !pin;
+            fetch(`${DB}/binhluan/${m}/${k}.json`, {
+              method: "PATCH",
+              body: JSON.stringify({pinned: st})
+            }).then(res => {
+              if(res.ok){
+                all[m][k].pinned = st;
+                render();
+                dongBoWeb();
+              }
+            });
+          };
+          act.appendChild(bPin);
+        }
+
+        const bEdt = document.createElement("button");
+        bEdt.className = "btn edt";
+        bEdt.innerText = "Sửa";
+        bEdt.onclick = () => {
+          const moi = prompt("Sửa nội dung:", txt);
+          if(moi !== null && moi.trim() !== "" && moi !== txt){
+            const pl = typeof it==="object" ?
+              {[f]: moi} : moi;
+            fetch(`${DB}/binhluan/${m}/${k}.json`, {
+              method: typeof it==="object" ? "PATCH":"PUT",
+              body: JSON.stringify(pl)
+            }).then(res => {
+              if(res.ok){
+                if(typeof it==="object") all[m][k][f] = moi;
+                else all[m][k] = moi;
+                render();
+                dongBoWeb();
+              }
+            });
+          }
+        };
+
+        const bDel = document.createElement("button");
+        bDel.className = "btn rmv";
+        bDel.innerText = "Xóa";
+        bDel.onclick = () => {
+          bDel.innerText = "...";
+          fetch(`${DB}/binhluan/${m}/${k}.json`,
+            {method:"DELETE"}).then(res => {
+            if(res.ok){
+              row.classList.add("del");
+              delete all[m][k];
+              setTimeout(() => {
+                row.remove(); upSel(); dongBoWeb();
+              }, 280);
+            } else bDel.innerText = "Lỗi";
+          });
+        };
+
+        act.appendChild(bEdt);
+        act.appendChild(bDel);
+
+        row.appendChild(info);
+        row.appendChild(act);
+        list.appendChild(row);
+      });
+    }
+
+    sel.onchange = render;
+    inp.oninput = render;
+    render();
+    document.body.appendChild(box);
+  })
+  .catch(e => alert("Lỗi tải dữ liệu: " + e));
+}
+
+document.addEventListener("keydown", e => {
+if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==="x"){
+e.preventDefault();
+const p = prompt("Nhập mật khẩu quản trị:");
+if(p === MK) moBang();
+else if(p !== null) alert("Sai mật khẩu!");
+}
+});
+})();
+</script>
 </body>
 </html>
